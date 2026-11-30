@@ -2079,12 +2079,20 @@
   },
   "37e0e386": {
    "to": "service@3m-shop.su",
-   "status": "followed",
+   "status": "replied",
    "sent_at": "2026-11-20T07:01:43.313Z",
    "message_id": "<f31679b5-3e5e-5d28-6c3b-5bb124665722@gmail.com>",
    "subject": "3M Shop и студенты-медики: стетоскопы Littmann и практика приёма",
    "followup_at": "2026-11-30T06:53:39.732Z",
-   "followup_message_id": "<7fd17574-b8e2-a225-9033-849adaed4622@gmail.com>"
+   "followup_message_id": "<7fd17574-b8e2-a225-9033-849adaed4622@gmail.com>",
+   "seen": [
+    "<008101dd8098$a76e4930$f64adb90$@3m-shop.su>"
+   ],
+   "last_in_msgid": "<008101dd8098$a76e4930$f64adb90$@3m-shop.su>",
+   "last_in_subject": "RE: 3M Shop и студенты-медики: стетоскопы Littmann и практика приёма",
+   "last_in_from": "service@3m-shop.su",
+   "last_in_at": "2026-11-30T07:21:16.966Z",
+   "reply_at": "2026-11-30T07:21:16.966Z"
   },
   "5b3864c7": {
    "to": "info@pediatr-russia.ru",
@@ -2473,5 +2481,5 @@
   "2026-11-27",
   "2026-11-30"
  ],
- "inbox_checked_at": "2026-11-30T06:21:14.676Z"
+ "inbox_checked_at": "2026-11-30T07:21:17.045Z"
 }
