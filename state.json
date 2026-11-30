@@ -2457,8 +2457,14 @@
   "4201a8a3": {
    "campaign": "creators",
    "to_hash": "4201a8a3ee87340fbc8adbc7a01d9f918a4ac7c94e42fe3482aa868a5dbd67be",
-   "status": "attempted",
+   "status": "sent",
    "sent_at": "2026-11-30T12:28:45.158Z"
+  },
+  "9818f06b": {
+   "campaign": "creators",
+   "to_hash": "9818f06b45e96fad4d840743669d385afe108d808ef2e610992b6ec887076ba9",
+   "status": "attempted",
+   "sent_at": "2026-11-30T12:32:58.314Z"
   }
  },
  "days": [
