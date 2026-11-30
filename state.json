@@ -2441,6 +2441,12 @@
    "sent_at": "2026-11-30T06:58:40.618Z",
    "message_id": "<c8308059-5ff8-fc36-3249-7ebf9aff87cb@gmail.com>",
    "subject": "ИИ-пациент для подготовки к Сибирской олимпиаде по акушерству"
+  },
+  "4c722db4": {
+   "campaign": "creators",
+   "to_hash": "4c722db4dcf38205f9a56e4de9bbe7d35f6e4b0a4edd36834d85fd2b5269b09e",
+   "status": "attempted",
+   "sent_at": "2026-11-30T12:21:10.697Z"
   }
  },
  "days": [
