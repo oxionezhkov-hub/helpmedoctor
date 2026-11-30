@@ -2463,8 +2463,14 @@
   "9818f06b": {
    "campaign": "creators",
    "to_hash": "9818f06b45e96fad4d840743669d385afe108d808ef2e610992b6ec887076ba9",
-   "status": "attempted",
+   "status": "sent",
    "sent_at": "2026-11-30T12:32:58.314Z"
+  },
+  "aa5ae92b": {
+   "campaign": "creators",
+   "to_hash": "aa5ae92b5651b9d1b0c9e3e8a783d0e8c7810bf15c70cccd429bda3a7a615e2e",
+   "status": "attempted",
+   "sent_at": "2026-11-30T12:37:13.197Z"
   }
  },
  "days": [
