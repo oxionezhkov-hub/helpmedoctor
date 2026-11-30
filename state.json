@@ -2481,8 +2481,14 @@
   "ab1bd339": {
    "campaign": "creators",
    "to_hash": "ab1bd33990710cf7a7d0f30f60f3f3159f861cdd0d6d199b9fc3c1f60f88d2cb",
-   "status": "attempted",
+   "status": "sent",
    "sent_at": "2026-11-30T12:46:23.377Z"
+  },
+  "ed96ff72": {
+   "campaign": "creators",
+   "to_hash": "ed96ff72a1eba7cca1de932e3824aabd743c779b024a5fdce21fbd8400bf8ff8",
+   "status": "attempted",
+   "sent_at": "2026-11-30T12:51:40.902Z"
   }
  },
  "days": [
