@@ -29,10 +29,12 @@
   },
   "63194435": {
    "to": "smu@orgma.ru",
-   "status": "sent",
+   "status": "followed",
    "sent_at": "2026-11-23T06:45:22.524Z",
    "message_id": "<9fccc3a8-a432-5575-2db0-9f4d133df33a@gmail.com>",
-   "subject": "«Молодые учёные — науке и практике XXI века»: идея к 2027 году"
+   "subject": "«Молодые учёные — науке и практике XXI века»: идея к 2027 году",
+   "followup_at": "2026-11-30T21:40:38.154Z",
+   "followup_message_id": "<1a07159a-3e21-a824-60ec-e800d88dfdb8@gmail.com>"
   },
   "67135310": {
    "to": "rectorat@bashgmu.ru",
@@ -2096,24 +2098,30 @@
   },
   "5b3864c7": {
    "to": "info@pediatr-russia.ru",
-   "status": "sent",
+   "status": "followed",
    "sent_at": "2026-11-23T06:48:58.614Z",
    "message_id": "<32e44205-0d98-f8f3-64ae-6736aae44304@gmail.com>",
-   "subject": "Тренажёр приёма для студентов и ординаторов-педиатров"
+   "subject": "Тренажёр приёма для студентов и ординаторов-педиатров",
+   "followup_at": "2026-11-30T21:44:36.665Z",
+   "followup_message_id": "<ee2e6585-43f0-acbc-b9fc-a8bec49ac312@gmail.com>"
   },
   "a398d9cd": {
    "to": "info@comnews.ru",
-   "status": "sent",
+   "status": "followed",
    "sent_at": "2026-11-23T06:53:59.096Z",
    "message_id": "<e125ada8-85af-ca82-06f5-fcf986066de6@gmail.com>",
-   "subject": "Для ComNews: ИИ-тренажёр в цифровом медобразовании"
+   "subject": "Для ComNews: ИИ-тренажёр в цифровом медобразовании",
+   "followup_at": "2026-11-30T21:48:38.109Z",
+   "followup_message_id": "<9c6abd0f-1931-ee20-f1bc-d5a3b751b994@gmail.com>"
   },
   "d904d5b6": {
    "to": "volunteer-mgmu@mail.ru",
-   "status": "sent",
+   "status": "followed",
    "sent_at": "2026-11-23T06:59:20.202Z",
    "message_id": "<f3765025-2587-19ef-6263-9028bc1d6a8a@gmail.com>",
-   "subject": "Для волонтёрского центра Сеченовского: тренажёр приёма пациента"
+   "subject": "Для волонтёрского центра Сеченовского: тренажёр приёма пациента",
+   "followup_at": "2026-11-30T21:51:11.691Z",
+   "followup_message_id": "<825a66f0-18a1-58d6-8b27-5fc33e30ef04@gmail.com>"
   },
   "997920f2": {
    "to": "kafedraendornimu@mail.ru",
@@ -2501,6 +2509,48 @@
    "to_hash": "2177e76320af70329541de408eebbb7961311fc77035cb41a5cdde89d1c1c30e",
    "status": "sent",
    "sent_at": "2026-11-30T13:00:24.519Z"
+  },
+  "06e17d3a": {
+   "to": "vestiobrazovania@yandex.ru",
+   "status": "sent",
+   "sent_at": "2026-11-30T21:56:09.840Z",
+   "message_id": "<fc7a4a84-9681-de04-5d1a-eeb59114082b@gmail.com>",
+   "subject": "Для «Вестей образования»: студенческий проект в медвузе"
+  },
+  "0990ba03": {
+   "to": "info@nsmu.ru",
+   "status": "sent",
+   "sent_at": "2026-11-30T21:59:31.837Z",
+   "message_id": "<8bd98b83-41b7-f25c-9b33-837ffb490212@gmail.com>",
+   "subject": "Для СНО Северного ГМУ: виртуальный пациент для студентов"
+  },
+  "26b367e5": {
+   "to": "info@dealmed.ru",
+   "status": "sent",
+   "sent_at": "2026-11-30T22:03:11.391Z",
+   "message_id": "<0ad90443-920c-08cc-a5bf-f57748374352@gmail.com>",
+   "subject": "Dealmed и молодые врачи: обмен упоминаниями в Telegram"
+  },
+  "c2cd2474": {
+   "to": "zamednauka@yandex.ru",
+   "status": "sent",
+   "sent_at": "2026-11-30T22:07:22.303Z",
+   "message_id": "<21757ef9-c52b-7640-1a84-b27fe1ecc352@gmail.com>",
+   "subject": "Идея выпуска для «ЗаМЕДчательной науки»: ИИ в обучении"
+  },
+  "7cd4430e": {
+   "to": "sogma@minzdrav.alania.gov.ru",
+   "status": "sent",
+   "sent_at": "2026-11-30T22:10:13.977Z",
+   "message_id": "<0fbfc07e-03c8-7a58-0fe4-cdc8c31da473@gmail.com>",
+   "subject": "Для СНО Северо-Осетинской ГМА: тренажёр приёма для студентов"
+  },
+  "06bb0de4": {
+   "to": "info@medpoint.pro",
+   "status": "sent",
+   "sent_at": "2026-11-30T22:13:01.732Z",
+   "message_id": "<8d64e981-0035-22a6-f874-093a44acb162@gmail.com>",
+   "subject": "Medpoint.pro: анонс тренажёра приёма для ординаторов"
   }
  },
  "days": [
@@ -2539,7 +2589,8 @@
   "2026-11-25",
   "2026-11-26",
   "2026-11-27",
-  "2026-11-30"
+  "2026-11-30",
+  "2026-12-01"
  ],
- "inbox_checked_at": "2026-11-30T19:30:06.618Z"
+ "inbox_checked_at": "2026-11-30T21:40:36.865Z"
 }
