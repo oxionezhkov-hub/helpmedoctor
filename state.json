@@ -2585,8 +2585,14 @@
   "3be33ceb": {
    "campaign": "creators",
    "to_hash": "3be33cebb87a594c293158ef25b7a71df4ba603cea3a3cb881ec22107df1a531",
-   "status": "attempted",
+   "status": "sent",
    "sent_at": "2026-12-01T04:28:50.531Z"
+  },
+  "b4ec2ae1": {
+   "campaign": "creators",
+   "to_hash": "b4ec2ae191a9b7b6132043506f97c6ed4b35af1c43934484939acc635b23549f",
+   "status": "attempted",
+   "sent_at": "2026-12-01T04:32:51.016Z"
   }
  },
  "days": [
