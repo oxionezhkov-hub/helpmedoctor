@@ -2591,8 +2591,14 @@
   "b4ec2ae1": {
    "campaign": "creators",
    "to_hash": "b4ec2ae191a9b7b6132043506f97c6ed4b35af1c43934484939acc635b23549f",
-   "status": "attempted",
+   "status": "sent",
    "sent_at": "2026-12-01T04:32:51.016Z"
+  },
+  "0ec646af": {
+   "campaign": "creators",
+   "to_hash": "0ec646afc2823cbe64e4ff6e22432aa1cb3c3fa9386990c19deb7f8cce54c6d2",
+   "status": "attempted",
+   "sent_at": "2026-12-01T04:35:36.739Z"
   }
  },
  "days": [
