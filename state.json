@@ -2603,8 +2603,14 @@
   "79ab171a": {
    "campaign": "creators",
    "to_hash": "79ab171a4ceef251c024a1d7c173be31ce08654b57fa316f4cdc68583a37e8ac",
-   "status": "attempted",
+   "status": "sent",
    "sent_at": "2026-12-01T04:40:44.569Z"
+  },
+  "a2c02615": {
+   "campaign": "creators",
+   "to_hash": "a2c02615439a76a01271024074e121e995a3f07c3be50e8282396467ddfb799e",
+   "status": "attempted",
+   "sent_at": "2026-12-01T04:45:42.578Z"
   }
  },
  "days": [
