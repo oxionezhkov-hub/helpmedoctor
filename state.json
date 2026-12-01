@@ -2551,6 +2551,12 @@
    "sent_at": "2026-11-30T22:13:01.732Z",
    "message_id": "<8d64e981-0035-22a6-f874-093a44acb162@gmail.com>",
    "subject": "Medpoint.pro: анонс тренажёра приёма для ординаторов"
+  },
+  "049ce219": {
+   "campaign": "creators",
+   "to_hash": "049ce219f2c13c9207e0aec0d7be642112a2232319e23e181baa2d8f4759d421",
+   "status": "attempted",
+   "sent_at": "2026-12-01T04:11:29.600Z"
   }
  },
  "days": [
