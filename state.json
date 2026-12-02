@@ -2669,6 +2669,12 @@
    "last_in_from": "ekaterina.savvina@drreddys.com",
    "last_in_at": "2026-12-02T08:55:51.971Z",
    "reply_at": "2026-12-02T08:55:51.971Z"
+  },
+  "ed7eed03": {
+   "campaign": "creators",
+   "to_hash": "ed7eed0371e2a59b0971a6bb50fe97e1c4b21d59abbacd1b211e46c9a0a4de06",
+   "status": "attempted",
+   "sent_at": "2026-12-02T11:58:33.436Z"
   }
  },
  "days": [
