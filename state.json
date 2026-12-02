@@ -2685,8 +2685,14 @@
   "3949e8eb": {
    "campaign": "creators",
    "to_hash": "3949e8eb8a0330924a1e4d663972dc74ecc19f963307599fdee84af5fbff187b",
-   "status": "attempted",
+   "status": "sent",
    "sent_at": "2026-12-02T12:05:55.722Z"
+  },
+  "7da3e320": {
+   "campaign": "creators",
+   "to_hash": "7da3e320e10b188f9a38c6a572896410ff23bd02fa14da23506a8485f584e797",
+   "status": "attempted",
+   "sent_at": "2026-12-02T12:10:01.843Z"
   }
  },
  "days": [
