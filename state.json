@@ -2657,10 +2657,18 @@
   },
   "9e676f5a": {
    "to": "support@medznat.ru",
-   "status": "sent",
+   "status": "replied",
    "sent_at": "2026-12-02T03:39:35.565Z",
    "message_id": "<bb73cebf-4e81-b4e5-6cee-e3c8b1e74a9c@gmail.com>",
-   "subject": "Medznat: новость о студенческом ИИ-тренажёре приёма"
+   "subject": "Medznat: новость о студенческом ИИ-тренажёре приёма",
+   "seen": [
+    "<HY1PR01MB577554CC108AE7C112CD0351BD8E4C2@HY1PR01MB577554.INDPRD01.PROD.OUTLOOK.COM>"
+   ],
+   "last_in_msgid": "<HY1PR01MB577554CC108AE7C112CD0351BD8E4C2@HY1PR01MB577554.INDPRD01.PROD.OUTLOOK.COM>",
+   "last_in_subject": "RE: [External]Medznat: новость о студенческом ИИ-тренажёре приёма",
+   "last_in_from": "ekaterina.savvina@drreddys.com",
+   "last_in_at": "2026-12-02T08:55:51.971Z",
+   "reply_at": "2026-12-02T08:55:51.971Z"
   }
  },
  "days": [
@@ -2703,5 +2711,5 @@
   "2026-12-01",
   "2026-12-02"
  ],
- "inbox_checked_at": "2026-12-02T08:21:11.288Z"
+ "inbox_checked_at": "2026-12-02T08:55:52.517Z"
 }
