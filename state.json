@@ -2703,8 +2703,14 @@
   "ee87ac0f": {
    "campaign": "creators",
    "to_hash": "ee87ac0f7b463bfb48523de45ad076561b8feca107928ac10ea2d4f6740cfac8",
-   "status": "attempted",
+   "status": "sent",
    "sent_at": "2026-12-02T12:19:37.373Z"
+  },
+  "1f554bfe": {
+   "campaign": "creators",
+   "to_hash": "1f554bfe7ffb289c93f01b4b42301936d90e80aa5415f744bbfccc83df108b72",
+   "status": "attempted",
+   "sent_at": "2026-12-02T12:24:57.394Z"
   }
  },
  "days": [
