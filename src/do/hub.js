@@ -1060,14 +1060,27 @@ export class HubDO extends DurableObject {
 
   /** Итоги дня (cron 21:00 МСК) */
   async dailySummary() {
-    const t = mskDate();
+    const now = Date.now();
+    const t = mskDate(now);
     const d = await A.daySummary(this, t);
     const text = A.daySummaryText(d, t);
-    const recipients = await this.notifyAdmin(text, "daily", { kb: [[{ text: "Открыть админку", url: this.adminUrl("/") }]] });
-    const id = `brief-${t}`;
-    const owner = recipients.find(({ id: uid, mid }) => mid && uid === founderOwner(this.env));
-    if (owner) this.founderRemember(owner.id, owner.mid, { id, thread: id, text: text.replace(/<[^>]*>/g, "") });
-    this.founderRecord(id, { kind: "brief", day: t, metrics: d, messageId: owner?.mid || null });
+    const founder = founderOwner(this.env);
+    const kb = [[{ text: "Открыть админку", url: this.adminUrl("/") }]];
+    const team = this.notifyAdmin(text, "daily", { kb, except: founder });
+    if (founder) {
+      let cohort;
+      try {
+        cohort = A.firstConsultationCohort(this, now);
+      } catch (e) {
+        console.error("firstConsultationCohort", e);
+      }
+      const founderText = cohort ? `${text}\n\n${A.firstConsultationCohortText(cohort)}` : text;
+      const [owner] = await this.notifyAdmin(founderText, "daily", { kb, only: [founder] });
+      const id = `brief-${t}`;
+      if (owner?.mid) this.founderRemember(founder, owner.mid, { id, thread: id, text: founderText.replace(/<[^>]*>/g, "") });
+      this.founderRecord(id, { kind: "brief", day: t, metrics: cohort ? { ...d, d1: cohort } : d, messageId: owner?.mid || null });
+    }
+    await team;
     // Напоминание о задачах со сроком сегодня — исполнителю
     for (const task of this.all("SELECT id, title, assignee FROM tasks WHERE due = ? AND status NOT IN ('done', 'rejected') AND assignee IS NOT NULL", t)) {
       await this.notifyAdmin(`📌 Срок сегодня: <b>${esc(task.title)}</b>`, "task", { only: [task.assignee], kb: [[{ text: "Открыть задачу", url: this.adminUrl(`/tasks/${task.id}`) }]] });
