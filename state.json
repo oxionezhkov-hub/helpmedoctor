@@ -2125,31 +2125,39 @@
   },
   "997920f2": {
    "to": "kafedraendornimu@mail.ru",
-   "status": "sent",
+   "status": "followed",
    "sent_at": "2026-11-23T22:56:18.268Z",
    "message_id": "<8ec30f80-aba2-75a2-8169-e7887b046e1e@gmail.com>",
-   "subject": "ИИ-пациенты для участников «Креативного диалога в эндокринологии»"
+   "subject": "ИИ-пациенты для участников «Креативного диалога в эндокринологии»",
+   "followup_at": "2026-12-02T03:04:40.640Z",
+   "followup_message_id": "<6a13d7e1-09c5-6f71-8f7f-7c8573fec779@gmail.com>"
   },
   "1fd92e55": {
    "to": "amurkonf@yandex.ru",
-   "status": "sent",
+   "status": "followed",
    "sent_at": "2026-11-23T23:00:16.378Z",
    "message_id": "<d80ebca3-9dd3-9d4c-f9b6-ff189151e6b2@gmail.com>",
-   "subject": "Виртуальный приём пациента для участников «СИМПрактики»"
+   "subject": "Виртуальный приём пациента для участников «СИМПрактики»",
+   "followup_at": "2026-12-02T03:07:55.842Z",
+   "followup_message_id": "<4003ea7d-961d-9585-75e1-254b2d841873@gmail.com>"
   },
   "bad9fe20": {
    "to": "content@con-med.ru",
-   "status": "sent",
+   "status": "followed",
    "sent_at": "2026-11-23T23:04:31.656Z",
    "message_id": "<0a281f51-cd54-0416-ed6c-dc2fbbef0c3c@gmail.com>",
-   "subject": "Для con-med.ru: как студенты отрабатывают приём на ИИ-пациенте"
+   "subject": "Для con-med.ru: как студенты отрабатывают приём на ИИ-пациенте",
+   "followup_at": "2026-12-02T03:13:24.789Z",
+   "followup_message_id": "<d40077e4-d1da-5a38-0976-7dc7356ef734@gmail.com>"
   },
   "13e81b77": {
    "to": "pochta@chitgma.ru",
-   "status": "sent",
+   "status": "followed",
    "sent_at": "2026-11-23T23:08:36.996Z",
    "message_id": "<9452ab15-58c5-0062-fa93-0b96c425620b@gmail.com>",
-   "subject": "Для МНО Читинской ГМА: тренажёр приёма для студентов и ординаторов"
+   "subject": "Для МНО Читинской ГМА: тренажёр приёма для студентов и ординаторов",
+   "followup_at": "2026-12-02T03:16:09.040Z",
+   "followup_message_id": "<3795e330-6cf2-2491-2815-f6e663593a50@gmail.com>"
   },
   "6b523f7d": {
    "to": "hrabrovamc@gmail.com",
@@ -2611,6 +2619,48 @@
    "to_hash": "a2c02615439a76a01271024074e121e995a3f07c3be50e8282396467ddfb799e",
    "status": "sent",
    "sent_at": "2026-12-01T04:45:42.578Z"
+  },
+  "9f815cba": {
+   "to": "news@afisha.ru",
+   "status": "sent",
+   "sent_at": "2026-12-02T03:21:21.415Z",
+   "message_id": "<5cdc2a4b-4e2f-fbb3-05ee-09d6d502dced@gmail.com>",
+   "subject": "История для «Афиши Daily»: студенты-медики сделали ИИ-продукт"
+  },
+  "0611b15e": {
+   "to": "studgma@kirovgma.ru",
+   "status": "sent",
+   "sent_at": "2026-12-02T03:25:35.223Z",
+   "message_id": "<f2f63a73-eace-e397-2654-1df31d4189d5@gmail.com>",
+   "subject": "Для Совета обучающихся Кировского ГМУ: тренажёр приёма"
+  },
+  "dcc47fec": {
+   "to": "info@medznanie.ru",
+   "status": "sent",
+   "sent_at": "2026-12-02T03:28:21.643Z",
+   "message_id": "<1197f30a-45a2-87a0-2556-ab43b2b45d87@gmail.com>",
+   "subject": "Medznanie.ru и молодые специалисты: обмен упоминаниями"
+  },
+  "87e073d1": {
+   "to": "hay@redbarn.ru",
+   "status": "sent",
+   "sent_at": "2026-12-02T03:31:48.981Z",
+   "message_id": "<41dc51c1-844f-d4a7-b555-e631680bcec6@gmail.com>",
+   "subject": "Тема для «Главного медицинского»: ИИ-пациенты и обучение врачей"
+  },
+  "3f65f00f": {
+   "to": "studsovet@asmu.ru",
+   "status": "sent",
+   "sent_at": "2026-12-02T03:34:25.153Z",
+   "message_id": "<1d6c6424-c0e0-19af-eea2-c8fbc02ae8f8@gmail.com>",
+   "subject": "Для студсовета Алтайского ГМУ: тренажёр приёма пациента"
+  },
+  "9e676f5a": {
+   "to": "support@medznat.ru",
+   "status": "sent",
+   "sent_at": "2026-12-02T03:39:35.565Z",
+   "message_id": "<bb73cebf-4e81-b4e5-6cee-e3c8b1e74a9c@gmail.com>",
+   "subject": "Medznat: новость о студенческом ИИ-тренажёре приёма"
   }
  },
  "days": [
@@ -2650,7 +2700,8 @@
   "2026-11-26",
   "2026-11-27",
   "2026-11-30",
-  "2026-12-01"
+  "2026-12-01",
+  "2026-12-02"
  ],
- "inbox_checked_at": "2026-12-01T18:21:48.002Z"
+ "inbox_checked_at": "2026-12-02T03:04:38.941Z"
 }
