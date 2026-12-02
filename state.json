@@ -2697,8 +2697,14 @@
   "f6820e58": {
    "campaign": "creators",
    "to_hash": "f6820e58cf6fa20e09eb6b7075c2de7ac9d4e31005547b25d0a0a866b6a2bd76",
-   "status": "attempted",
+   "status": "sent",
    "sent_at": "2026-12-02T12:14:44.874Z"
+  },
+  "ee87ac0f": {
+   "campaign": "creators",
+   "to_hash": "ee87ac0f7b463bfb48523de45ad076561b8feca107928ac10ea2d4f6740cfac8",
+   "status": "attempted",
+   "sent_at": "2026-12-02T12:19:37.373Z"
   }
  },
  "days": [
