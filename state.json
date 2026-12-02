@@ -2691,8 +2691,14 @@
   "7da3e320": {
    "campaign": "creators",
    "to_hash": "7da3e320e10b188f9a38c6a572896410ff23bd02fa14da23506a8485f584e797",
-   "status": "attempted",
+   "status": "sent",
    "sent_at": "2026-12-02T12:10:01.843Z"
+  },
+  "f6820e58": {
+   "campaign": "creators",
+   "to_hash": "f6820e58cf6fa20e09eb6b7075c2de7ac9d4e31005547b25d0a0a866b6a2bd76",
+   "status": "attempted",
+   "sent_at": "2026-12-02T12:14:44.874Z"
   }
  },
  "days": [
