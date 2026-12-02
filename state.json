@@ -2709,8 +2709,14 @@
   "1f554bfe": {
    "campaign": "creators",
    "to_hash": "1f554bfe7ffb289c93f01b4b42301936d90e80aa5415f744bbfccc83df108b72",
-   "status": "attempted",
+   "status": "sent",
    "sent_at": "2026-12-02T12:24:57.394Z"
+  },
+  "95da367a": {
+   "campaign": "creators",
+   "to_hash": "95da367a48cfd1ba6028e11712c9d51e1b677750ff8c23068b0e2ce08228ac1b",
+   "status": "attempted",
+   "sent_at": "2026-12-02T12:28:39.758Z"
   }
  },
  "days": [
