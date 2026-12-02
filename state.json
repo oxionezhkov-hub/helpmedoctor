@@ -2715,8 +2715,14 @@
   "95da367a": {
    "campaign": "creators",
    "to_hash": "95da367a48cfd1ba6028e11712c9d51e1b677750ff8c23068b0e2ce08228ac1b",
-   "status": "attempted",
+   "status": "sent",
    "sent_at": "2026-12-02T12:28:39.758Z"
+  },
+  "f1786b43": {
+   "campaign": "creators",
+   "to_hash": "f1786b431194c3ee31b6a1b02a5434757ab30c43f2b580e9c97e3e86c576615a",
+   "status": "attempted",
+   "sent_at": "2026-12-02T12:31:13.650Z"
   }
  },
  "days": [
