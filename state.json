@@ -2161,12 +2161,20 @@
   },
   "6b523f7d": {
    "to": "hrabrovamc@gmail.com",
-   "status": "followed",
+   "status": "replied",
    "sent_at": "2026-11-24T21:27:23.305Z",
    "message_id": "<065217d9-8a16-2515-f376-400e9d1d1141@gmail.com>",
    "subject": "Тренажёр приёма пациента для участников «Primum inventa»",
    "followup_at": "2026-12-03T06:21:18.630Z",
-   "followup_message_id": "<0865e2ad-1348-9ebb-1864-a17cc2160a26@gmail.com>"
+   "followup_message_id": "<0865e2ad-1348-9ebb-1864-a17cc2160a26@gmail.com>",
+   "seen": [
+    "<CAK4WXpk=F_azc2P1=xaR+nPXmA3wjiQC_ykGG9dC3BuOZXaL_g@mail.gmail.com>"
+   ],
+   "last_in_msgid": "<CAK4WXpk=F_azc2P1=xaR+nPXmA3wjiQC_ykGG9dC3BuOZXaL_g@mail.gmail.com>",
+   "last_in_subject": "Re: Тренажёр приёма пациента для участников «Primum inventa»",
+   "last_in_from": "hrabrovamc@gmail.com",
+   "last_in_at": "2026-12-03T07:21:12.709Z",
+   "reply_at": "2026-12-03T07:21:12.709Z"
   },
   "9e05eecb": {
    "to": "ruy@ruy.ru",
@@ -2811,5 +2819,5 @@
   "2026-12-02",
   "2026-12-03"
  ],
- "inbox_checked_at": "2026-12-03T06:21:17.678Z"
+ "inbox_checked_at": "2026-12-03T07:21:12.770Z"
 }
