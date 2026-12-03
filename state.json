@@ -2161,38 +2161,48 @@
   },
   "6b523f7d": {
    "to": "hrabrovamc@gmail.com",
-   "status": "sent",
+   "status": "followed",
    "sent_at": "2026-11-24T21:27:23.305Z",
    "message_id": "<065217d9-8a16-2515-f376-400e9d1d1141@gmail.com>",
-   "subject": "Тренажёр приёма пациента для участников «Primum inventa»"
+   "subject": "Тренажёр приёма пациента для участников «Primum inventa»",
+   "followup_at": "2026-12-03T06:21:18.630Z",
+   "followup_message_id": "<0865e2ad-1348-9ebb-1864-a17cc2160a26@gmail.com>"
   },
   "9e05eecb": {
    "to": "ruy@ruy.ru",
-   "status": "sent",
+   "status": "followed",
    "sent_at": "2026-11-24T21:31:28.928Z",
    "message_id": "<3a22c682-da03-13f2-7b81-d80391499bae@gmail.com>",
-   "subject": "Тренажёр приёма для студентов-медиков: «Студент года» и Студвесна"
+   "subject": "Тренажёр приёма для студентов-медиков: «Студент года» и Студвесна",
+   "followup_at": "2026-12-03T06:24:25.850Z",
+   "followup_message_id": "<bd8ec59e-bd8b-a7b8-1e4c-3fb2cca32ff7@gmail.com>"
   },
   "000a6b31": {
    "to": "info@medpulse.ru",
-   "status": "sent",
+   "status": "followed",
    "sent_at": "2026-11-24T21:35:49.836Z",
    "message_id": "<0556bdc3-0772-d75e-52c0-5b94c0bb71ac@gmail.com>",
-   "subject": "Новость для MedPulse: ИИ-тренажёр от студентов-медиков"
+   "subject": "Новость для MedPulse: ИИ-тренажёр от студентов-медиков",
+   "followup_at": "2026-12-03T06:29:46.240Z",
+   "followup_message_id": "<4bd7c3ca-c108-f340-9f0a-042cdeaaaed9@gmail.com>"
   },
   "46251d18": {
    "to": "balev-nn@rudn.ru",
-   "status": "sent",
+   "status": "followed",
    "sent_at": "2026-11-24T21:40:57.659Z",
    "message_id": "<0d57cc3e-76dc-e2df-5359-d8a6838f536c@gmail.com>",
-   "subject": "Для НСО РУДН: тренажёр приёма для студентов-медиков"
+   "subject": "Для НСО РУДН: тренажёр приёма для студентов-медиков",
+   "followup_at": "2026-12-03T06:34:16.745Z",
+   "followup_message_id": "<11558ed3-5a5c-77f5-88c1-15ccadfa010b@gmail.com>"
   },
   "c6e4b400": {
    "to": "kaplan.graphit@yandex.ru",
-   "status": "sent",
+   "status": "followed",
    "sent_at": "2026-11-24T21:46:17.352Z",
    "message_id": "<f62c7f02-d2d9-8ca1-7c43-4aefb80029f0@gmail.com>",
-   "subject": "KaplanMed: условия размещения о тренажёре клинических случаев"
+   "subject": "KaplanMed: условия размещения о тренажёре клинических случаев",
+   "followup_at": "2026-12-03T06:37:24.792Z",
+   "followup_message_id": "<ac830eaf-4954-481e-9104-ca6a9f45bfe2@gmail.com>"
   },
   "809abac0": {
    "campaign": "creators",
@@ -2723,6 +2733,41 @@
    "to_hash": "f1786b431194c3ee31b6a1b02a5434757ab30c43f2b580e9c97e3e86c576615a",
    "status": "sent",
    "sent_at": "2026-12-02T12:31:13.650Z"
+  },
+  "c78e38d3": {
+   "to": "podcast@critmouse.ru",
+   "status": "sent",
+   "sent_at": "2026-12-03T06:39:58.169Z",
+   "message_id": "<025cc14c-9308-8ff1-9ded-cfcaaf8efed3@gmail.com>",
+   "subject": "Тема для «КритМыши»: ИИ-пациент для ординаторов"
+  },
+  "ac03f908": {
+   "to": "info@medobr.com",
+   "status": "sent",
+   "sent_at": "2026-12-03T06:43:22.761Z",
+   "message_id": "<6075ebcf-bd1c-e942-1873-88cdf608a1d4@gmail.com>",
+   "subject": "Академия Медицинского Образования: практика приёма для врачей"
+  },
+  "269b2625": {
+   "to": "podcast@libolibo.me",
+   "status": "sent",
+   "sent_at": "2026-12-03T06:47:29.963Z",
+   "message_id": "<e7a1a645-2202-9a30-38ef-fc468c7e38d4@gmail.com>",
+   "subject": "Тема для подкаста: как сегодня учат врачей вести приём"
+  },
+  "6faebf8c": {
+   "to": "info@mediasphera.ru",
+   "status": "sent",
+   "sent_at": "2026-12-03T06:52:30.281Z",
+   "message_id": "<b4543e07-7d10-b69b-05de-2bde18636300@gmail.com>",
+   "subject": "«Медиа Сфера» и молодые врачи: информационная поддержка проекта"
+  },
+  "9695bc06": {
+   "to": "letters@rbc.ru",
+   "status": "sent",
+   "sent_at": "2026-12-03T06:57:30.914Z",
+   "message_id": "<f915ff6c-03e6-f5f4-8207-562a6d759577@gmail.com>",
+   "subject": "Для «РБК Трендов»: как ИИ меняет обучение будущих врачей"
   }
  },
  "days": [
@@ -2763,7 +2808,8 @@
   "2026-11-27",
   "2026-11-30",
   "2026-12-01",
-  "2026-12-02"
+  "2026-12-02",
+  "2026-12-03"
  ],
- "inbox_checked_at": "2026-12-02T18:21:18.592Z"
+ "inbox_checked_at": "2026-12-03T06:21:17.678Z"
 }
