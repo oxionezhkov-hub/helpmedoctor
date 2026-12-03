@@ -11,6 +11,7 @@ import { mskDate, mskParts, utcDate } from "../lib/util.js";
 import { FOUNDER_EVENT_ID, FOUNDER_INBOX, FOUNDER_OUTBOX, founderOwner } from "../lib/founder.js";
 import { tg, btn } from "../lib/telegram.js";
 import { emailHtml, sendEmail } from "../lib/email.js";
+import { emailFunnel, emailProviderColumn } from "../lib/email-funnel.js";
 import * as A from "../lib/analytics.js";
 import * as PT from "../lib/partners.js";
 import * as BL from "../lib/bloggers.js";
@@ -52,6 +53,11 @@ export class HubDO extends DurableObject {
       CREATE TABLE IF NOT EXISTS aliases (from_uid TEXT PRIMARY KEY, to_uid TEXT, created_at INTEGER);
       CREATE TABLE IF NOT EXISTS payments (op TEXT PRIMARY KEY, uid TEXT, plan TEXT, created_at INTEGER, done INTEGER DEFAULT 0);
       CREATE TABLE IF NOT EXISTS daily (day TEXT, metric TEXT, value INTEGER, PRIMARY KEY (day, metric));
+      CREATE TABLE IF NOT EXISTS email_campaign (id TEXT PRIMARY KEY, uid TEXT, stage INTEGER, segment TEXT, variant TEXT,
+        assigned_at INTEGER, accepted_at INTEGER, provider_id TEXT, visit_at INTEGER, failed_at INTEGER);
+      CREATE INDEX IF NOT EXISTS email_campaign_at ON email_campaign(assigned_at);
+      CREATE INDEX IF NOT EXISTS email_campaign_uid ON email_campaign(uid, assigned_at);
+      CREATE TABLE IF NOT EXISTS email_provider (id TEXT PRIMARY KEY, delivered_at INTEGER, bounced_at INTEGER, complained_at INTEGER, clicked_at INTEGER);
       CREATE TABLE IF NOT EXISTS active (day TEXT, uid TEXT, PRIMARY KEY (day, uid));
       CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT);
       CREATE TABLE IF NOT EXISTS founder_events (id TEXT PRIMARY KEY, body TEXT);
@@ -1064,14 +1070,27 @@ export class HubDO extends DurableObject {
 
   /** Итоги дня (cron 21:00 МСК) */
   async dailySummary() {
-    const t = mskDate();
+    const now = Date.now();
+    const t = mskDate(now);
     const d = await A.daySummary(this, t);
     const text = A.daySummaryText(d, t);
-    const recipients = await this.notifyAdmin(text, "daily", { kb: [[{ text: "Открыть админку", url: this.adminUrl("/") }]] });
-    const id = `brief-${t}`;
-    const owner = recipients.find(({ id: uid, mid }) => mid && uid === founderOwner(this.env));
-    if (owner) this.founderRemember(owner.id, owner.mid, { id, thread: id, text: text.replace(/<[^>]*>/g, "") });
-    this.founderRecord(id, { kind: "brief", day: t, metrics: d, messageId: owner?.mid || null });
+    const founder = founderOwner(this.env);
+    const kb = [[{ text: "Открыть админку", url: this.adminUrl("/") }]];
+    const team = this.notifyAdmin(text, "daily", { kb, except: founder });
+    if (founder) {
+      let cohort;
+      try {
+        cohort = A.firstConsultationCohort(this, now);
+      } catch (e) {
+        console.error("firstConsultationCohort", e);
+      }
+      const founderText = cohort ? `${text}\n\n${A.firstConsultationCohortText(cohort)}` : text;
+      const [owner] = await this.notifyAdmin(founderText, "daily", { kb, only: [founder] });
+      const id = `brief-${t}`;
+      if (owner?.mid) this.founderRemember(founder, owner.mid, { id, thread: id, text: founderText.replace(/<[^>]*>/g, "") });
+      this.founderRecord(id, { kind: "brief", day: t, metrics: cohort ? { ...d, d1: cohort } : d, messageId: owner?.mid || null });
+    }
+    await team;
     // Напоминание о задачах со сроком сегодня — исполнителю
     for (const task of this.all("SELECT id, title, assignee FROM tasks WHERE due = ? AND status NOT IN ('done', 'rejected') AND assignee IS NOT NULL", t)) {
       await this.notifyAdmin(`📌 Срок сегодня: <b>${esc(task.title)}</b>`, "task", { only: [task.assignee], kb: [[{ text: "Открыть задачу", url: this.adminUrl(`/tasks/${task.id}`) }]] });
@@ -1315,7 +1334,34 @@ export class HubDO extends DurableObject {
   // ---------------------------------------------------
   // API админки: один вход, чтобы не плодить RPC-методы
   // ---------------------------------------------------
+  emailCampaignAssign({ id, uid, stage, segment, variant, assignedAt }) {
+    this.sql.exec(`INSERT OR IGNORE INTO email_campaign (id, uid, stage, segment, variant, assigned_at)
+      VALUES (?, ?, ?, ?, ?, ?)`, id, uid, stage, segment, variant, assignedAt);
+  }
+
+  emailCampaignAccept(id, providerId, ts) {
+    this.sql.exec(`UPDATE email_campaign SET accepted_at = COALESCE(accepted_at, ?),
+      provider_id = COALESCE(provider_id, ?) WHERE id = ?`, ts, providerId, id);
+  }
+
+  emailCampaignFail(id, ts) {
+    this.sql.exec("UPDATE email_campaign SET failed_at = COALESCE(failed_at, ?) WHERE id = ? AND accepted_at IS NULL", ts, id);
+  }
+
+  emailCampaignVisit(id, uid) {
+    this.sql.exec(`UPDATE email_campaign SET visit_at = COALESCE(visit_at, ?)
+      WHERE id = ? AND uid = ? AND variant <> 'control'`, Date.now(), id, uid);
+  }
+
+  emailProviderEvent(id, type, ts) {
+    const column = emailProviderColumn(type);
+    if (!column) return;
+    this.sql.exec(`INSERT INTO email_provider (id, ${column}) VALUES (?, ?)
+      ON CONFLICT(id) DO UPDATE SET ${column} = MIN(COALESCE(${column}, excluded.${column}), excluded.${column})`, id, ts);
+  }
+
   async admin(op, args = {}, adminId = "") {
+    if (op === "email_funnel") return emailFunnel(this, args);
     const fn = A.ADMIN_OPS[op] || PARTNER_OPS[op] || BL.BLOGGER_OPS[op] || PR.PROMO_OPS[op] || DC.DOC_OPS[op];
     if (!fn) throw new Error(`unknown admin op ${op}`);
     return fn(this, args, String(adminId));

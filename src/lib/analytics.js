@@ -1,7 +1,7 @@
 // Отчёты и операции админки поверх SQLite HubDO.
 // Все функции получают hub (с методами all/one/sql) — выполняются внутри HubDO.
 import { AI_CAP_DEFAULT, AI_DEFAULT_MODEL, AI_FALLBACKS, AI_FREE_NEURONS_PER_DAY, AI_MODELS, AI_ROUTING_DEFAULT, AI_STEPS, AI_USD_PER_1000_NEURONS, PLANS, SPECIALIZATIONS, DOCTOR_LEVELS } from "../config.js";
-import { mskDate, toTelegramHtml, utcDate } from "./util.js";
+import { mskDate, mskMidnight, toTelegramHtml, utcDate } from "./util.js";
 import { modelFor } from "./ai.js";
 import GENERATED_HISTORY from "../data/history.json" with { type: "json" };
 import { mdPlain } from "./md-plain.js";
@@ -688,11 +688,81 @@ export async function daySummary(h, day) {
   };
 }
 
+/** Когорта для личной сводки: последние московские сутки, после которых прошло 24 ч. */
+export function firstConsultationCohort(h, now = Date.now()) {
+  const to = mskMidnight(now - DAY);
+  const from = to - DAY;
+  const fiveMinutes = 5 * 60000;
+  // При склейке аккаунтов история остаётся под старыми uid, а id пациентов сохраняются.
+  const events = h.all(`
+    WITH recent_users AS (
+      SELECT uid, registered_at FROM users WHERE registered_at >= ? AND registered_at < ? AND uid != ''
+    ), account_ids AS (
+      SELECT uid, registered_at, uid AS event_uid FROM recent_users
+      UNION ALL
+      SELECT u.uid, u.registered_at, a.from_uid FROM recent_users u JOIN aliases a ON a.to_uid = u.uid
+    ), recent_events AS (
+      SELECT a.uid, a.registered_at, e.id, e.ts, e.type, CASE WHEN json_valid(e.meta) THEN e.meta END AS meta
+      FROM account_ids a JOIN events e ON e.uid = a.event_uid AND e.ts >= a.registered_at
+      WHERE e.ts >= ? AND e.ts < ? AND e.type IN ('consult_start', 'message', 'test', 'exam', 'finish')
+    )
+    SELECT uid, registered_at, ts, type, json_extract(meta, '$.patient') AS patient,
+           json_type(meta, '$.new') = 'true' AS is_new, json_extract(meta, '$.n') AS consult_number
+    FROM recent_events
+    WHERE json_type(meta, '$.patient') = 'text' AND COALESCE(json_extract(meta, '$.backfill'), 0) = 0
+    ORDER BY ts, id
+  `, from - DAY, to, from - DAY, to + DAY);
+
+  const first = new Map();
+  for (const event of events) {
+    const { patient, consult_number: number } = event;
+    if (!patient) continue;
+    const consult = first.get(event.uid);
+    if (event.type === "consult_start") {
+      if (!event.is_new) continue;
+      if (!first.has(event.uid)) {
+        const laterConsult = Number.isInteger(number) && number > 1;
+        const inCohort = !laterConsult && event.ts >= from && event.ts < to && event.ts - event.registered_at <= DAY;
+        first.set(event.uid, inCohort ? { patient, number, ts: event.ts, closed: false, action: false, finished: false } : null);
+      } else if (consult?.patient === patient && !(Number.isInteger(number) && number === consult.number)) {
+        consult.closed = true;
+      }
+      continue;
+    }
+    if (!consult || consult.closed || consult.patient !== patient) continue;
+    const elapsed = event.ts - consult.ts;
+    if (elapsed > DAY) continue;
+    if (elapsed <= fiveMinutes) consult.action = true;
+    if (event.type === "finish") {
+      consult.finished = true;
+      consult.closed = true;
+    }
+  }
+
+  const counts = { day: mskDate(from), started: 0, action_5m: 0, finished_24h: 0, action_5m_and_finished_24h: 0, unfinished_without_action_5m: 0 };
+  for (const consult of first.values()) {
+    if (!consult) continue;
+    counts.started++;
+    if (consult.action) counts.action_5m++;
+    if (consult.finished) counts.finished_24h++;
+    if (consult.action && consult.finished) counts.action_5m_and_finished_24h++;
+    if (!consult.action && !consult.finished) counts.unfinished_without_action_5m++;
+  }
+  return counts;
+}
+
 const MONTHS_GEN = ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"];
 /** «2026-10-04» → «4 октября» */
 export function dayTitle(day) {
   const [, m, d] = String(day).split("-").map(Number);
   return `${d} ${MONTHS_GEN[m - 1] || ""}`.trim();
+}
+
+export function firstConsultationCohortText(d) {
+  return [
+    `🩺 <b>D1 · ${dayTitle(d.day)} (МСК)</b> · начали первый приём за 24 ч от регистрации — ${d.started}`,
+    `Действие за 5 мин — ${d.action_5m}/${d.started} · завершили за 24 ч — ${d.finished_24h}/${d.started}`,
+  ].join("\n");
 }
 
 /** Текст «Итоги дня» для админов: сначала воронка, потом приёмы, тесты, деньги, отзывы, ИИ */

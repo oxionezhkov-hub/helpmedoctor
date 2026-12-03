@@ -15,6 +15,7 @@ const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const IMAGES = ["cover.jpg", "og.jpg"];
 const STATE_FILE = "released.json";
+const DAILY_RELEASE_LIMIT = 10;
 export function articleImageDir(slug) {
   return path.join(INITIAL_QUEUE.includes(slug) ? "content/blog-publication" : "public/blog", slug);
 }
@@ -37,7 +38,7 @@ export function readState(dir) {
   if (!file || !fs.existsSync(file)) return { articles: [], published: 0, lastPublishedDay: "" };
   const state = JSON.parse(readFile(dir, STATE_FILE, 1_000_000));
   requireValid(Array.isArray(state.articles) && Number.isInteger(state.published) && state.published >= 0 &&
-    state.published <= state.articles.length && state.articles.length - state.published <= 2 &&
+    state.published <= state.articles.length && state.articles.length - state.published <= DAILY_RELEASE_LIMIT &&
     (state.lastPublishedDay === "" || DAY.test(state.lastPublishedDay)), "Повреждено состояние публикаций");
   const seen = new Set();
   for (const item of state.articles) {
@@ -124,9 +125,9 @@ export function prepareRelease(stateDir, queueDir, articles, day) {
   if (state.lastPublishedDay === day) return false;
   const released = new Set(state.articles.map(({ slug }) => slug));
   const known = new Set(articles.map(({ slug }) => slug));
-  const pending = INITIAL_QUEUE.filter((slug) => !released.has(slug)).slice(0, 2);
+  const pending = INITIAL_QUEUE.filter((slug) => !released.has(slug)).slice(0, DAILY_RELEASE_LIMIT);
   const snapshots = [];
-  if (pending.length < 2 && fs.existsSync(queueDir)) {
+  if (pending.length < DAILY_RELEASE_LIMIT && fs.existsSync(queueDir)) {
     for (const entry of fs.readdirSync(queueDir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
       const slug = entry.name.slice(11);
       if (!entry.isDirectory() || !DAY.test(entry.name.slice(0, 10)) || entry.name[10] !== "_" ||
@@ -134,7 +135,7 @@ export function prepareRelease(stateDir, queueDir, articles, day) {
       const source = path.join(queueDir, entry.name);
       snapshots.push({ slug, source, article: readArticle(source, slug) });
       pending.push(slug);
-      if (pending.length === 2) break;
+      if (pending.length === DAILY_RELEASE_LIMIT) break;
     }
   }
   if (!pending.length) return false;

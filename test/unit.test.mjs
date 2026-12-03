@@ -1,6 +1,7 @@
 // Юнит-тесты чистых функций: npm test
 import test from "node:test";
 import assert from "node:assert/strict";
+import { DatabaseSync } from "node:sqlite";
 import { parseJsonLoose } from "../src/lib/ai.js";
 import * as G from "../src/lib/game.js";
 import { daysBetween, mskDate, UserError, userError } from "../src/lib/util.js";
@@ -682,7 +683,7 @@ test("лента ВК: вопрос, ссылка в тренажёр и хеш�
   assert.doesNotMatch(q.html, /как думаешь/);
 });
 
-test("очередь блога выпускает по два материала, повторяет сбой и публикует только подготовленные снимки", async () => {
+test("очередь блога выпускает до десяти материалов и повторяет тот же выпуск после сбоя", async () => {
   const fs = await import("node:fs");
   const os = await import("node:os");
   const path = await import("node:path");
@@ -705,26 +706,33 @@ test("очередь блога выпускает по два материал�
   for (const image of ["cover.jpg", "og.jpg"]) {
     fs.copyFileSync(path.join(articleImageDir(sample.slug), image), path.join(candidate, image));
   }
+  const queued = [slug];
+  for (const suffix of ["a", "b", "c", "d", "e"]) {
+    const next = `${slug}-${suffix}`;
+    const dir = path.join(queue, `2026-11-25_${next}`);
+    fs.cpSync(candidate, dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, "article.json"), JSON.stringify({ ...sample, slug: next }));
+    queued.push(next);
+  }
+  fs.cpSync(candidate, path.join(queue, `2026-11-26_${slug}`), { recursive: true });
 
   try {
     assert.equal(moscowDay(new Date("2026-11-24T21:00:00Z")), "2026-11-25");
     assert.ok(!publishedArticles(ARTICLES).some((a) => INITIAL_QUEUE.includes(a.slug)));
     assert.ok(prepareRelease(state, queue, ARTICLES, "2026-11-25"));
-    assert.deepEqual(readState(state).articles.map((a) => a.slug), INITIAL_QUEUE.slice(0, 2));
-    assert.ok(prepareRelease(state, queue, ARTICLES, "2026-11-26"), "повтор после сбоя не выбирает ещё пару");
-    assert.equal(readState(state).articles.length, 2);
+    const first = [...INITIAL_QUEUE, ...queued.slice(0, 4)];
+    assert.equal(first.length, 10);
+    assert.deepEqual(readState(state).articles.map((a) => a.slug), first);
+    fs.writeFileSync(path.join(candidate, "article.json"), "{}");
+    assert.ok(prepareRelease(state, queue, ARTICLES, "2026-11-26"), "повтор использует сохранённые снимки");
+    assert.deepEqual(readState(state).articles.map((a) => a.slug), first);
     markPublished(state, "2026-11-26");
     assert.equal(prepareRelease(state, queue, ARTICLES, "2026-11-26"), false);
-    for (const day of ["2026-11-27", "2026-11-28"]) {
-      assert.ok(prepareRelease(state, queue, ARTICLES, day));
-      markPublished(state, day);
-    }
-    assert.deepEqual(readState(state).articles.map((a) => a.slug), INITIAL_QUEUE);
-    assert.ok(prepareRelease(state, queue, ARTICLES, "2026-11-29"));
+    assert.ok(prepareRelease(state, queue, ARTICLES, "2026-11-27"));
+    assert.deepEqual(readState(state).articles.map((a) => a.slug), [...INITIAL_QUEUE, ...queued]);
     const external = publishedArticles(ARTICLES, state).find((a) => a.slug === slug);
-    assert.equal(external.date, "2026-11-29");
+    assert.equal(external.date, "2026-11-25");
     assert.doesNotMatch(external.body, /javascript:|<script|onclick/);
-    fs.writeFileSync(path.join(candidate, "article.json"), "{}");
     assert.throws(() => readArticle(candidate, slug), /метаданные/);
     assert.equal(publishedArticles(ARTICLES, state).find((a) => a.slug === slug).body, external.body);
     const out = path.join(root, "site");
@@ -762,9 +770,128 @@ test("ответы основателя привязаны к личному ч�
   assert.equal(sent[0][3].reply_parameters.message_id, 20);
 });
 
+test("D1 связывает первый приём и действия в наблюдаемой московской когорте", async () => {
+  const { firstConsultationCohort, firstConsultationCohortText } = await import("../src/lib/analytics.js");
+  const db = new DatabaseSync(":memory:");
+  try {
+    db.exec(`
+      CREATE TABLE users (uid TEXT PRIMARY KEY, registered_at INTEGER);
+      CREATE TABLE aliases (from_uid TEXT PRIMARY KEY, to_uid TEXT);
+      CREATE TABLE events (id INTEGER PRIMARY KEY, uid TEXT, ts INTEGER, type TEXT, meta TEXT);
+      CREATE INDEX ev_uid ON events (uid, ts);
+      CREATE INDEX ev_type ON events (type, ts);
+    `);
+    const hub = { all: (query, ...args) => db.prepare(query).all(...args) };
+    const day = 24 * 3600000;
+    const minute = 60000;
+    const midnight = Date.parse("2026-11-30T00:00:00+03:00");
+    const start = midnight + minute;
+    const eveningBrief = Date.parse("2026-12-02T21:00:00+03:00");
+    const user = db.prepare("INSERT INTO users VALUES (?, ?)");
+    const event = db.prepare("INSERT INTO events (uid, ts, type, meta) VALUES (?, ?, ?, ?)");
+    const log = (uid, ts, type, details = {}) => event.run(uid, ts, type, JSON.stringify({ patient: uid, ...details }));
+    const begin = (uid, ts = start, details = {}) => log(uid, ts, "consult_start", { new: true, n: 1, ...details });
+
+    for (const uid of ["direct-finish", "no-finish", "slow-finish", "other-patient", "next-consult", "late", "unverified", "future", "missing-first"]) {
+      user.run(uid, midnight);
+    }
+    user.run("merged", start - day); // Ровно 24 ч от регистрации, включая переход через полночь.
+    db.prepare("INSERT INTO aliases VALUES (?, ?)").run("old-web-id", "merged");
+    begin("old-web-id", start);
+    begin("old-web-id", start + minute, { new: false });
+    begin("merged", start + 2 * minute, { patient: "old-web-id" }); // Дубликат того же номера.
+    log("merged", start + 5 * minute, "test", { patient: "old-web-id" });
+    log("merged", start + day, "finish", { patient: "old-web-id" });
+
+    log("direct-finish", start, "message"); // То же время до начала в порядке записи.
+    begin("direct-finish");
+    log("direct-finish", start + minute, "finish");
+
+    begin("no-finish");
+    begin("no-finish", start + minute, { patient: "additional" });
+    log("no-finish", start + 2 * minute, "exam");
+
+    begin("slow-finish");
+    log("slow-finish", start + 5 * minute + 1, "message");
+    log("slow-finish", start + day, "finish");
+
+    begin("other-patient");
+    log("other-patient", start + minute, "hint");
+    log("other-patient", start + minute, "message", { patient: "additional" });
+    log("other-patient", start + minute, "exam", { backfill: 1 });
+    log("stranger", start + minute, "finish", { patient: "other-patient" });
+
+    begin("next-consult");
+    begin("next-consult", start + 1, { n: 2 });
+    log("next-consult", start + minute, "message");
+    log("next-consult", start + minute, "finish");
+
+    const lateStart = midnight + day - 1;
+    begin("late", lateStart);
+    log("late", lateStart + 5 * minute + 1, "message");
+    log("late", lateStart + day + 1, "finish");
+
+    begin("unverified", start, { new: 1 });
+    begin("unverified", start + 1, { new: "true" });
+    log("unverified", start + 2, "consult_start", { backfill: 1 });
+    event.run("unverified", start + 3, "consult_start", '{');
+    log("unverified", start + 4, "finish");
+
+    user.run("earlier-start", midnight - minute);
+    begin("earlier-start", midnight - 1);
+    begin("earlier-start", start, { n: 2 });
+    user.run("late-registration-window", start - day - 1);
+    begin("late-registration-window");
+    begin("future", midnight + day);
+    begin("missing-first", start, { n: 2 });
+    begin("missing-first", start + minute, { patient: "additional" });
+
+    const result = firstConsultationCohort(hub, eveningBrief);
+    assert.deepEqual(result, {
+      day: "2026-11-30", started: 7, action_5m: 3, finished_24h: 3, action_5m_and_finished_24h: 2, unfinished_without_action_5m: 3,
+    });
+    assert.match(firstConsultationCohortText(result), /D1 · 30 ноября \(МСК\).* — 7\n.*3\/7.*3\/7/);
+    assert.deepEqual(firstConsultationCohort(hub, midnight + 2 * day - 1), {
+      day: "2026-11-29", started: 1, action_5m: 0, finished_24h: 0, action_5m_and_finished_24h: 0, unfinished_without_action_5m: 1,
+    });
+    assert.equal(firstConsultationCohort(hub, midnight + 2 * day).day, "2026-11-30");
+  } finally {
+    db.close();
+  }
+});
+
 test("секрет подписи Telegram выводится отдельно от ключа сессий", async () => {
   const { founderWebhookToken } = await import("../src/lib/founder-webhook.js");
   const expected = nodeCrypto.createHmac("sha256", "test-key").update("helpmedoctor:telegram-webhook:v1").digest("hex");
   assert.equal(await founderWebhookToken("test-key"), expected);
   assert.equal(await founderWebhookToken(), "");
+});
+
+test("письма новичку и продолжение приёма ведут к нужному сценарию", async () => {
+  const { winbackEmail } = await import("../src/lib/winback.js");
+  const profile = { active_patient_ids: ["pat_1", "pat_2"] };
+  const first = winbackEmail(profile, 3, "first");
+  assert.equal(first.button.go, "/patient/pat_1");
+  assert.equal(first.stats.length, 0);
+  assert.equal(winbackEmail(profile, 3, "resume", "pat_2").button.go, "/consult/pat_2");
+  assert.equal(winbackEmail(profile, 3).button.go, "/patients");
+});
+
+test("вебхук Resend принимает подпись только для исходного тела и текущего времени", async () => {
+  const { verifyEmailWebhook, emailProviderColumn, emailBucket } = await import("../src/lib/email-funnel.js");
+  const raw = '{"type":"email.delivered"}';
+  const now = 1760000000000;
+  const key = Buffer.alloc(32, 7);
+  const secret = "whsec_" + key.toString("base64");
+  const stamp = String(now / 1000);
+  const sig = nodeCrypto.createHmac("sha256", key).update(`msg_example.${stamp}.${raw}`).digest("base64");
+  const headers = new Headers({ "svix-id": "msg_example", "svix-timestamp": stamp, "svix-signature": `v1,bad v1,${sig}` });
+  assert.equal(await verifyEmailWebhook(secret, headers, raw, now), true);
+  assert.equal(await verifyEmailWebhook(secret, headers, raw + " ", now), false);
+  assert.equal(await verifyEmailWebhook(secret, headers, raw, now + 301000), false);
+  assert.equal(emailProviderColumn("email.delivered"), "delivered_at");
+  assert.equal(emailProviderColumn("__proto__"), null);
+  const bucket = await emailBucket("42");
+  assert.ok(["control", "treatment"].includes(bucket));
+  assert.equal(await emailBucket("42"), bucket);
 });
