@@ -2334,45 +2334,57 @@
   },
   "d07216a9": {
    "to": "kaf-bh@bashgmu.ru",
-   "status": "sent",
+   "status": "followed",
    "sent_at": "2026-11-26T06:38:34.597Z",
    "message_id": "<ffd453d3-6ecb-94fb-f025-3fb81e322ca2@gmail.com>",
-   "subject": "Олимпиада «От биохимии к молекулярной медицине»: идея для участников"
+   "subject": "Олимпиада «От биохимии к молекулярной медицине»: идея для участников",
+   "followup_at": "2026-12-04T06:21:15.452Z",
+   "followup_message_id": "<ce54e9c0-6178-b7ed-afe9-498d9d480fac@gmail.com>"
   },
   "26f26ba5": {
    "to": "education.senezh@rsv.ru",
-   "status": "sent",
+   "status": "followed",
    "sent_at": "2026-11-26T06:43:13.383Z",
    "message_id": "<67e4d6a2-3c07-bfa5-08db-e50235c1b535@gmail.com>",
-   "subject": "Тренажёр приёма для медицинской молодёжи на форумах Росмолодёжи"
+   "subject": "Тренажёр приёма для медицинской молодёжи на форумах Росмолодёжи",
+   "followup_at": "2026-12-04T06:25:53.943Z",
+   "followup_message_id": "<e4b596d3-3e8c-1a25-c1ac-73da6b53d57f@gmail.com>"
   },
   "00547b1e": {
    "to": "info@naked-science.ru",
-   "status": "sent",
+   "status": "followed",
    "sent_at": "2026-11-26T06:46:43.372Z",
    "message_id": "<79fa1dea-3896-4c8a-1f22-ac006ec0fc8b@gmail.com>",
-   "subject": "Для Naked Science: студенты научили ИИ играть пациента"
+   "subject": "Для Naked Science: студенты научили ИИ играть пациента",
+   "followup_at": "2026-12-04T06:30:54.403Z",
+   "followup_message_id": "<f62ba199-fb39-2a15-1896-2f0a3475b490@gmail.com>"
   },
   "a2be70ca": {
    "to": "rec@fesmu.ru",
-   "status": "sent",
+   "status": "followed",
    "sent_at": "2026-11-26T06:51:33.875Z",
    "message_id": "<d1db0f33-f012-25e4-d0ad-5e4428a75631@gmail.com>",
-   "subject": "Для НОМУС ДВГМУ: тренажёр приёма для студентов"
+   "subject": "Для НОМУС ДВГМУ: тренажёр приёма для студентов",
+   "followup_at": "2026-12-04T06:35:18.397Z",
+   "followup_message_id": "<7ddcb211-d6ee-0985-f83d-e0f2cd3922ac@gmail.com>"
   },
   "8ff4c9bf": {
    "to": "office@kamey.ru",
-   "status": "sent",
+   "status": "followed",
    "sent_at": "2026-11-26T06:56:21.234Z",
    "message_id": "<f42a8018-d043-71a8-073e-605511ee1bad@gmail.com>",
-   "subject": "CAMEO и студенты медвузов в регионах: идея коллаборации"
+   "subject": "CAMEO и студенты медвузов в регионах: идея коллаборации",
+   "followup_at": "2026-12-04T06:38:29.691Z",
+   "followup_message_id": "<3780ca0f-6be7-fa7d-e311-3b14dc05433e@gmail.com>"
   },
   "f1dd9c7c": {
    "to": "elizametriya@mail.ru",
-   "status": "sent",
+   "status": "followed",
    "sent_at": "2026-11-26T07:01:42.248Z",
    "message_id": "<ec5adc4d-a616-bfd8-609d-6830893b4df1@gmail.com>",
-   "subject": "Для участников «Восходящих звёзд детской хирургии на Байкале»"
+   "subject": "Для участников «Восходящих звёзд детской хирургии на Байкале»",
+   "followup_at": "2026-12-04T06:43:09.876Z",
+   "followup_message_id": "<2779ef65-951c-33c4-05ec-d69c055592fc@gmail.com>"
   },
   "705008d0": {
    "campaign": "creators",
@@ -2776,6 +2788,34 @@
    "sent_at": "2026-12-03T06:57:30.914Z",
    "message_id": "<f915ff6c-03e6-f5f4-8207-562a6d759577@gmail.com>",
    "subject": "Для «РБК Трендов»: как ИИ меняет обучение будущих врачей"
+  },
+  "f5708f3a": {
+   "to": "mail@rg.ru",
+   "status": "sent",
+   "sent_at": "2026-12-04T06:47:54.508Z",
+   "message_id": "<5de41381-59f6-d663-2014-7f143964f046@gmail.com>",
+   "subject": "Для разделов «Здоровье» и «Образование»: ИИ-тренажёр медиков"
+  },
+  "c16e3040": {
+   "to": "medic-obuchenie@yandex.ru",
+   "status": "sent",
+   "sent_at": "2026-12-04T06:50:41.580Z",
+   "message_id": "<a2e6097a-21fc-02ef-e98e-30a89f55ace4@gmail.com>",
+   "subject": "«Медик Обучение» и аккредитация: взаимные рекомендации"
+  },
+  "0ee6eb11": {
+   "to": "support@t-j.ru",
+   "status": "sent",
+   "sent_at": "2026-12-04T06:53:38.390Z",
+   "message_id": "<8ef169b9-4c49-b47d-2048-7e9a11ab4fe8@gmail.com>",
+   "subject": "История читателя для Т—Ж: как студенты сделали ИИ-тренажёр"
+  },
+  "6d52502b": {
+   "to": "academy@khitrovamed.com",
+   "status": "sent",
+   "sent_at": "2026-12-04T06:57:35.849Z",
+   "message_id": "<9b5d8bfa-1d36-eb81-c219-33c6ac0ee198@gmail.com>",
+   "subject": "Академия Татьяны Хитровой: взаимные рекомендации в рассылках"
   }
  },
  "days": [
@@ -2817,7 +2857,8 @@
   "2026-11-30",
   "2026-12-01",
   "2026-12-02",
-  "2026-12-03"
+  "2026-12-03",
+  "2026-12-04"
  ],
- "inbox_checked_at": "2026-12-03T18:21:15.133Z"
+ "inbox_checked_at": "2026-12-04T06:21:13.962Z"
 }
