@@ -2805,14 +2805,22 @@
   },
   "0ee6eb11": {
    "to": "support@t-j.ru",
-   "status": "sent",
+   "status": "replied",
    "sent_at": "2026-12-04T06:53:38.390Z",
    "message_id": "<8ef169b9-4c49-b47d-2048-7e9a11ab4fe8@gmail.com>",
-   "subject": "История читателя для Т—Ж: как студенты сделали ИИ-тренажёр"
+   "subject": "История читателя для Т—Ж: как студенты сделали ИИ-тренажёр",
+   "seen": [
+    "<11097.428127239.647962087@omnidesk.ru>"
+   ],
+   "last_in_msgid": "<11097.428127239.647962087@omnidesk.ru>",
+   "last_in_subject": "История читателя для Т—Ж: как студенты сделали ИИ-тренажёр",
+   "last_in_from": "support@t-j.ru",
+   "last_in_at": "2026-12-04T07:21:15.737Z",
+   "reply_at": "2026-12-04T07:21:15.737Z"
   },
   "6d52502b": {
    "to": "academy@khitrovamed.com",
-   "status": "sent",
+   "status": "bounced",
    "sent_at": "2026-12-04T06:57:35.849Z",
    "message_id": "<9b5d8bfa-1d36-eb81-c219-33c6ac0ee198@gmail.com>",
    "subject": "Академия Татьяны Хитровой: взаимные рекомендации в рассылках"
@@ -2860,5 +2868,5 @@
   "2026-12-03",
   "2026-12-04"
  ],
- "inbox_checked_at": "2026-12-04T06:21:13.962Z"
+ "inbox_checked_at": "2026-12-04T07:21:17.229Z"
 }
