@@ -151,6 +151,46 @@
     {
       "slug": "student-soglasie-pacienta-praktika",
       "date": "2026-12-04"
+    },
+    {
+      "slug": "adaptivnaya-obratnaya-svyaz-pacient",
+      "date": "2026-12-05"
+    },
+    {
+      "slug": "chuvstvitelnost-specifichnost-testa",
+      "date": "2026-12-05"
+    },
+    {
+      "slug": "ekzamen-farmakologiya-ustnyj-otvet",
+      "date": "2026-12-05"
+    },
+    {
+      "slug": "grade-uverennost-dokazatelstva",
+      "date": "2026-12-05"
+    },
+    {
+      "slug": "grls-instrukciya-lekarstvo",
+      "date": "2026-12-05"
+    },
+    {
+      "slug": "mini-cex-nablyudenie-priem",
+      "date": "2026-12-05"
+    },
+    {
+      "slug": "near-miss-bezopasnost-pacienta",
+      "date": "2026-12-05"
+    },
+    {
+      "slug": "oars-motivacionnoe-intervyu",
+      "date": "2026-12-05"
+    },
+    {
+      "slug": "prisma-shema-otbora",
+      "date": "2026-12-05"
+    },
+    {
+      "slug": "snapps-doklad-uchebnyj-pacient",
+      "date": "2026-12-05"
     }
   ],
   "published": 38,
