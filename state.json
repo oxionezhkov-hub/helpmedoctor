@@ -2448,38 +2448,48 @@
   },
   "c4dab3a8": {
    "to": "conference@qmu.kz",
-   "status": "sent",
+   "status": "followed",
    "sent_at": "2026-11-27T06:40:49.812Z",
    "message_id": "<f7e67bab-f412-276d-a09e-a29ca7176d17@gmail.com>",
-   "subject": "ИИ-пациенты для студентов и резидентов: конгресс КМУ в Караганде"
+   "subject": "ИИ-пациенты для студентов и резидентов: конгресс КМУ в Караганде",
+   "followup_at": "2026-12-07T06:21:15.524Z",
+   "followup_message_id": "<7e5cc49d-eae6-b501-be7d-01e521b66621@gmail.com>"
   },
   "e4adf763": {
    "to": "lyapinamv@tyumsmu.ru",
-   "status": "sent",
+   "status": "followed",
    "sent_at": "2026-11-27T06:45:28.441Z",
    "message_id": "<7d1a7dad-90b5-790a-d12d-d72ad2083422@gmail.com>",
-   "subject": "Тренажёр с ИИ-пациентом для участников «IT SaveHealth»"
+   "subject": "Тренажёр с ИИ-пациентом для участников «IT SaveHealth»",
+   "followup_at": "2026-12-07T06:25:34.472Z",
+   "followup_message_id": "<4de9487c-4b27-c0ff-6f14-2aea5091ddb0@gmail.com>"
   },
   "b2bc4192": {
    "to": "team@spark.ru",
-   "status": "sent",
+   "status": "followed",
    "sent_at": "2026-11-27T06:50:24.709Z",
    "message_id": "<cbc015cf-f944-2458-9d2b-f8bc76e61649@gmail.com>",
-   "subject": "История запуска для Spark: студенты-медики и ИИ-пациент"
+   "subject": "История запуска для Spark: студенты-медики и ИИ-пациент",
+   "followup_at": "2026-12-07T06:29:14.363Z",
+   "followup_message_id": "<c583ab45-209e-708a-a820-03996b20186d@gmail.com>"
   },
   "013860cc": {
    "to": "profcom1spbgmu@yandex.ru",
-   "status": "sent",
+   "status": "followed",
    "sent_at": "2026-11-27T06:53:12.999Z",
    "message_id": "<b87209ea-2b3d-fd6f-7769-27a161a97da2@gmail.com>",
-   "subject": "Для профбюро обучающихся ПСПбГМУ: тренажёр приёма пациента"
+   "subject": "Для профбюро обучающихся ПСПбГМУ: тренажёр приёма пациента",
+   "followup_at": "2026-12-07T06:32:50.772Z",
+   "followup_message_id": "<7b448d38-df53-f3ca-16c9-c258a5554e84@gmail.com>"
   },
   "97bdccdd": {
    "to": "manager@clinic-style.ru",
-   "status": "sent",
+   "status": "followed",
    "sent_at": "2026-11-27T06:56:09.401Z",
    "message_id": "<58705962-18e3-2788-0b01-692e211b2483@gmail.com>",
-   "subject": "Clinic Style и студенты-медики: идея совместного розыгрыша"
+   "subject": "Clinic Style и студенты-медики: идея совместного розыгрыша",
+   "followup_at": "2026-12-07T06:38:07.086Z",
+   "followup_message_id": "<9727e480-098c-2188-dce7-d6008da8acd9@gmail.com>"
   },
   "8f49ca12": {
    "to": "kemsma@kemsma.ru",
@@ -2824,6 +2834,27 @@
    "sent_at": "2026-12-04T06:57:35.849Z",
    "message_id": "<9b5d8bfa-1d36-eb81-c219-33c6ac0ee198@gmail.com>",
    "subject": "Академия Татьяны Хитровой: взаимные рекомендации в рассылках"
+  },
+  "5cbc1902": {
+   "to": "shop@medbook.ru",
+   "status": "sent",
+   "sent_at": "2026-12-07T06:41:19.097Z",
+   "message_id": "<e9ed2ed6-9339-769c-504d-a8daa292d60d@gmail.com>",
+   "subject": "Издательство МИА: книги к разборам клинических случаев"
+  },
+  "5739ff5a": {
+   "to": "pr@urait.ru",
+   "status": "sent",
+   "sent_at": "2026-12-07T06:44:42.369Z",
+   "message_id": "<8a5f17c9-93ad-040f-dbcc-7f605f0a51b3@gmail.com>",
+   "subject": "«Юрайт» и студенты-медики: подборка литературы к клиническим случаям"
+  },
+  "ca0e2234": {
+   "to": "sotkaschoolonline@gmail.com",
+   "status": "sent",
+   "sent_at": "2026-12-07T06:48:29.911Z",
+   "message_id": "<039724e3-ba76-33d9-5043-a5bbaab637a3@gmail.com>",
+   "subject": "«Сотка» и будущие медики: идея для био-хим потока"
   }
  },
  "days": [
@@ -2866,7 +2897,8 @@
   "2026-12-01",
   "2026-12-02",
   "2026-12-03",
-  "2026-12-04"
+  "2026-12-04",
+  "2026-12-07"
  ],
- "inbox_checked_at": "2026-12-04T19:42:22.723Z"
+ "inbox_checked_at": "2026-12-07T06:21:14.132Z"
 }
