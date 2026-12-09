@@ -2676,38 +2676,48 @@
   },
   "9f815cba": {
    "to": "news@afisha.ru",
-   "status": "sent",
+   "status": "followed",
    "sent_at": "2026-12-02T03:21:21.415Z",
    "message_id": "<5cdc2a4b-4e2f-fbb3-05ee-09d6d502dced@gmail.com>",
-   "subject": "История для «Афиши Daily»: студенты-медики сделали ИИ-продукт"
+   "subject": "История для «Афиши Daily»: студенты-медики сделали ИИ-продукт",
+   "followup_at": "2026-12-09T21:22:35.223Z",
+   "followup_message_id": "<d9586383-4001-903e-a9cc-bf19e509d308@gmail.com>"
   },
   "0611b15e": {
    "to": "studgma@kirovgma.ru",
-   "status": "sent",
+   "status": "followed",
    "sent_at": "2026-12-02T03:25:35.223Z",
    "message_id": "<f2f63a73-eace-e397-2654-1df31d4189d5@gmail.com>",
-   "subject": "Для Совета обучающихся Кировского ГМУ: тренажёр приёма"
+   "subject": "Для Совета обучающихся Кировского ГМУ: тренажёр приёма",
+   "followup_at": "2026-12-09T21:25:47.490Z",
+   "followup_message_id": "<411ac05e-37a6-3d6e-2d25-a443fcc4f887@gmail.com>"
   },
   "dcc47fec": {
    "to": "info@medznanie.ru",
-   "status": "sent",
+   "status": "followed",
    "sent_at": "2026-12-02T03:28:21.643Z",
    "message_id": "<1197f30a-45a2-87a0-2556-ab43b2b45d87@gmail.com>",
-   "subject": "Medznanie.ru и молодые специалисты: обмен упоминаниями"
+   "subject": "Medznanie.ru и молодые специалисты: обмен упоминаниями",
+   "followup_at": "2026-12-09T21:31:10.791Z",
+   "followup_message_id": "<692acd32-7812-16d1-5453-34dad4a1fd6a@gmail.com>"
   },
   "87e073d1": {
    "to": "hay@redbarn.ru",
-   "status": "sent",
+   "status": "followed",
    "sent_at": "2026-12-02T03:31:48.981Z",
    "message_id": "<41dc51c1-844f-d4a7-b555-e631680bcec6@gmail.com>",
-   "subject": "Тема для «Главного медицинского»: ИИ-пациенты и обучение врачей"
+   "subject": "Тема для «Главного медицинского»: ИИ-пациенты и обучение врачей",
+   "followup_at": "2026-12-09T21:36:10.402Z",
+   "followup_message_id": "<fb32c537-c35d-7a01-6c41-71dd4c46c3a5@gmail.com>"
   },
   "3f65f00f": {
    "to": "studsovet@asmu.ru",
-   "status": "sent",
+   "status": "followed",
    "sent_at": "2026-12-02T03:34:25.153Z",
    "message_id": "<1d6c6424-c0e0-19af-eea2-c8fbc02ae8f8@gmail.com>",
-   "subject": "Для студсовета Алтайского ГМУ: тренажёр приёма пациента"
+   "subject": "Для студсовета Алтайского ГМУ: тренажёр приёма пациента",
+   "followup_at": "2026-12-09T21:39:28.924Z",
+   "followup_message_id": "<c3e50166-b332-eaac-864f-74b20ed5bf91@gmail.com>"
   },
   "9e676f5a": {
    "to": "support@medznat.ru",
@@ -2914,7 +2924,8 @@
   "2026-12-04",
   "2026-12-07",
   "2026-12-08",
-  "2026-12-09"
+  "2026-12-09",
+  "2026-12-10"
  ],
- "inbox_checked_at": "2026-12-09T18:21:23.552Z"
+ "inbox_checked_at": "2026-12-09T21:22:33.818Z"
 }
