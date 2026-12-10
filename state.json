@@ -2205,12 +2205,20 @@
   },
   "c6e4b400": {
    "to": "kaplan.graphit@yandex.ru",
-   "status": "followed",
+   "status": "replied",
    "sent_at": "2026-11-24T21:46:17.352Z",
    "message_id": "<f62c7f02-d2d9-8ca1-7c43-4aefb80029f0@gmail.com>",
    "subject": "KaplanMed: условия размещения о тренажёре клинических случаев",
    "followup_at": "2026-12-03T06:37:24.792Z",
-   "followup_message_id": "<ac830eaf-4954-481e-9104-ca6a9f45bfe2@gmail.com>"
+   "followup_message_id": "<ac830eaf-4954-481e-9104-ca6a9f45bfe2@gmail.com>",
+   "seen": [
+    "<3031211796918253@b185650c-f565-4d20-8fe5-ba88982aff75>"
+   ],
+   "last_in_msgid": "<3031211796918253@b185650c-f565-4d20-8fe5-ba88982aff75>",
+   "last_in_subject": "Re: KaplanMed: условия размещения о тренажёре клинических случаев",
+   "last_in_from": "kaplan.graphit@yandex.ru",
+   "last_in_at": "2026-12-10T16:21:14.735Z",
+   "reply_at": "2026-12-10T16:21:14.735Z"
   },
   "809abac0": {
    "campaign": "creators",
@@ -2927,5 +2935,5 @@
   "2026-12-09",
   "2026-12-10"
  ],
- "inbox_checked_at": "2026-12-10T15:21:21.303Z"
+ "inbox_checked_at": "2026-12-10T16:21:14.822Z"
 }
