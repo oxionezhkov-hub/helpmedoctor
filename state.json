@@ -2798,38 +2798,48 @@
   },
   "c78e38d3": {
    "to": "podcast@critmouse.ru",
-   "status": "sent",
+   "status": "followed",
    "sent_at": "2026-12-03T06:39:58.169Z",
    "message_id": "<025cc14c-9308-8ff1-9ded-cfcaaf8efed3@gmail.com>",
-   "subject": "Тема для «КритМыши»: ИИ-пациент для ординаторов"
+   "subject": "Тема для «КритМыши»: ИИ-пациент для ординаторов",
+   "followup_at": "2026-12-10T23:08:18.776Z",
+   "followup_message_id": "<823b2ec6-0f2f-2aa0-01e1-09d2fd57dec7@gmail.com>"
   },
   "ac03f908": {
    "to": "info@medobr.com",
-   "status": "sent",
+   "status": "followed",
    "sent_at": "2026-12-03T06:43:22.761Z",
    "message_id": "<6075ebcf-bd1c-e942-1873-88cdf608a1d4@gmail.com>",
-   "subject": "Академия Медицинского Образования: практика приёма для врачей"
+   "subject": "Академия Медицинского Образования: практика приёма для врачей",
+   "followup_at": "2026-12-10T23:13:43.817Z",
+   "followup_message_id": "<ef8b7bf9-0853-1a2a-816f-9392d6f3a875@gmail.com>"
   },
   "269b2625": {
    "to": "podcast@libolibo.me",
-   "status": "sent",
+   "status": "followed",
    "sent_at": "2026-12-03T06:47:29.963Z",
    "message_id": "<e7a1a645-2202-9a30-38ef-fc468c7e38d4@gmail.com>",
-   "subject": "Тема для подкаста: как сегодня учат врачей вести приём"
+   "subject": "Тема для подкаста: как сегодня учат врачей вести приём",
+   "followup_at": "2026-12-10T23:16:32.267Z",
+   "followup_message_id": "<2940c6d7-90b6-921d-bf2e-de6eec4af039@gmail.com>"
   },
   "6faebf8c": {
    "to": "info@mediasphera.ru",
-   "status": "sent",
+   "status": "followed",
    "sent_at": "2026-12-03T06:52:30.281Z",
    "message_id": "<b4543e07-7d10-b69b-05de-2bde18636300@gmail.com>",
-   "subject": "«Медиа Сфера» и молодые врачи: информационная поддержка проекта"
+   "subject": "«Медиа Сфера» и молодые врачи: информационная поддержка проекта",
+   "followup_at": "2026-12-10T23:20:20.204Z",
+   "followup_message_id": "<e116d922-b3ff-b15a-6d06-57945d839e40@gmail.com>"
   },
   "9695bc06": {
    "to": "letters@rbc.ru",
-   "status": "sent",
+   "status": "followed",
    "sent_at": "2026-12-03T06:57:30.914Z",
    "message_id": "<f915ff6c-03e6-f5f4-8207-562a6d759577@gmail.com>",
-   "subject": "Для «РБК Трендов»: как ИИ меняет обучение будущих врачей"
+   "subject": "Для «РБК Трендов»: как ИИ меняет обучение будущих врачей",
+   "followup_at": "2026-12-10T23:25:44.553Z",
+   "followup_message_id": "<cbc0be53-4a31-6dbe-112b-b85f101a7ef3@gmail.com>"
   },
   "f5708f3a": {
    "to": "mail@rg.ru",
@@ -2933,7 +2943,8 @@
   "2026-12-07",
   "2026-12-08",
   "2026-12-09",
-  "2026-12-10"
+  "2026-12-10",
+  "2026-12-11"
  ],
- "inbox_checked_at": "2026-12-10T18:21:15.765Z"
+ "inbox_checked_at": "2026-12-10T23:08:17.866Z"
 }
