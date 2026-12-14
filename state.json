@@ -2843,17 +2843,21 @@
   },
   "f5708f3a": {
    "to": "mail@rg.ru",
-   "status": "sent",
+   "status": "followed",
    "sent_at": "2026-12-04T06:47:54.508Z",
    "message_id": "<5de41381-59f6-d663-2014-7f143964f046@gmail.com>",
-   "subject": "Для разделов «Здоровье» и «Образование»: ИИ-тренажёр медиков"
+   "subject": "Для разделов «Здоровье» и «Образование»: ИИ-тренажёр медиков",
+   "followup_at": "2026-12-14T06:21:16.262Z",
+   "followup_message_id": "<5089ec36-516f-d933-3707-e33b2293fa42@gmail.com>"
   },
   "c16e3040": {
    "to": "medic-obuchenie@yandex.ru",
-   "status": "sent",
+   "status": "followed",
    "sent_at": "2026-12-04T06:50:41.580Z",
    "message_id": "<a2e6097a-21fc-02ef-e98e-30a89f55ace4@gmail.com>",
-   "subject": "«Медик Обучение» и аккредитация: взаимные рекомендации"
+   "subject": "«Медик Обучение» и аккредитация: взаимные рекомендации",
+   "followup_at": "2026-12-14T06:26:15.689Z",
+   "followup_message_id": "<2ca38d74-0cb2-bf5f-b527-938d4997a6ec@gmail.com>"
   },
   "0ee6eb11": {
    "to": "support@t-j.ru",
@@ -2944,7 +2948,8 @@
   "2026-12-08",
   "2026-12-09",
   "2026-12-10",
-  "2026-12-11"
+  "2026-12-11",
+  "2026-12-14"
  ],
- "inbox_checked_at": "2026-12-11T18:21:41.537Z"
+ "inbox_checked_at": "2026-12-14T06:21:14.771Z"
 }
