@@ -2883,24 +2883,30 @@
   },
   "5cbc1902": {
    "to": "shop@medbook.ru",
-   "status": "sent",
+   "status": "followed",
    "sent_at": "2026-12-07T06:41:19.097Z",
    "message_id": "<e9ed2ed6-9339-769c-504d-a8daa292d60d@gmail.com>",
-   "subject": "Издательство МИА: книги к разборам клинических случаев"
+   "subject": "Издательство МИА: книги к разборам клинических случаев",
+   "followup_at": "2026-12-15T02:12:15.252Z",
+   "followup_message_id": "<a5b75220-faaf-ec1d-b281-7cd714f39e08@gmail.com>"
   },
   "5739ff5a": {
    "to": "pr@urait.ru",
-   "status": "sent",
+   "status": "followed",
    "sent_at": "2026-12-07T06:44:42.369Z",
    "message_id": "<8a5f17c9-93ad-040f-dbcc-7f605f0a51b3@gmail.com>",
-   "subject": "«Юрайт» и студенты-медики: подборка литературы к клиническим случаям"
+   "subject": "«Юрайт» и студенты-медики: подборка литературы к клиническим случаям",
+   "followup_at": "2026-12-15T02:15:10.197Z",
+   "followup_message_id": "<3ea1b240-b503-ce4a-dc93-1b3db5da3ea4@gmail.com>"
   },
   "ca0e2234": {
    "to": "sotkaschoolonline@gmail.com",
-   "status": "sent",
+   "status": "followed",
    "sent_at": "2026-12-07T06:48:29.911Z",
    "message_id": "<039724e3-ba76-33d9-5043-a5bbaab637a3@gmail.com>",
-   "subject": "«Сотка» и будущие медики: идея для био-хим потока"
+   "subject": "«Сотка» и будущие медики: идея для био-хим потока",
+   "followup_at": "2026-12-15T02:17:45.894Z",
+   "followup_message_id": "<179672a2-0db5-c40d-e36a-6fe9377db92e@gmail.com>"
   }
  },
  "days": [
@@ -2949,7 +2955,8 @@
   "2026-12-09",
   "2026-12-10",
   "2026-12-11",
-  "2026-12-14"
+  "2026-12-14",
+  "2026-12-15"
  ],
- "inbox_checked_at": "2026-12-14T18:22:02.027Z"
+ "inbox_checked_at": "2026-12-15T02:12:14.321Z"
 }
