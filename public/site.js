@@ -15,24 +15,17 @@
   // Уже вошёл в тренажёр (токен веб-версии в этом браузере) — не продаём, а зовём продолжить
   const loggedIn = !!ls.get("hmd_token");
 
+  // Прямая ссылка в бот обходит /app. В start — только публичный адрес статьи, без запроса и UTM.
+  const slug = /^\/blog\/([a-z0-9-]+)\/?$/.exec(location.pathname)?.[1];
+  for (const link of $$('a[href="https://t.me/helpmedoctor_aibot"]')) {
+    link.search = "?start=" + (slug && slug.length <= 57 ? "site_b_" + slug : "site");
+  }
+
   // Клики по кнопкам «в приложение» — цель в Метрике
   document.addEventListener("click", (e) => {
     const a = e.target.closest("a[href^='/app']");
     if (a) goal("cta_app", { from: new URL(a.href, location.href).searchParams.get("from") || page });
   });
-
-  // ---------- Откуда пришёл посетитель (первое касание) и последняя страница перед переходом в приложение ----------
-  // Сохраняем один раз: внешний сайт-источник (поисковик, соцсеть, другой сайт), страница входа и UTM / yclid.
-  // Приложение (тот же домен) отправит это при регистрации — в админке видно канал и статью, с которой пришёл человек.
-  if (!ls.get("hmd_src")) {
-    let host = "";
-    try { host = document.referrer ? new URL(document.referrer).hostname.replace(/^www\./, "") : ""; } catch {}
-    if (/(^|\.)helpmedoctor\.ru$|workers\.dev$/.test(host)) host = "";
-    const qp = new URLSearchParams(location.search);
-    const utm = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "yclid"].filter((k) => qp.get(k)).map((k) => `${k.replace("utm_", "")}=${qp.get(k).slice(0, 60)}`).join("&");
-    ls.set("hmd_src", JSON.stringify({ r: host, l: location.pathname, u: utm, at: Date.now() }));
-  }
-  ls.set("hmd_last_page", location.pathname);
 
   // ---------- Личная ссылка партнёра: ?ref=r_<код> запоминаем на 30 дней — приложение передаст её при регистрации ----------
   const refParam = new URLSearchParams(location.search).get("ref") || "";

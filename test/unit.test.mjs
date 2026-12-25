@@ -854,3 +854,42 @@ test("вебхук Resend принимает подпись только для 
   assert.ok(["control", "treatment"].includes(bucket));
   assert.equal(await emailBucket("42"), bucket);
 });
+
+test("путь от поиска через статью до регистрации сохраняется без токенов", async () => {
+  const { runInNewContext } = await import("node:vm");
+  const { cleanAttribution, attributionLines } = await import("../src/lib/attribution.js");
+  const script = readFileSync(new URL("../public/traffic.js", import.meta.url), "utf8");
+  const data = new Map();
+  function visit(path, referrer, qs = "") {
+    const window = { __hmdQs: qs };
+    runInNewContext(script, {
+      URL, URLSearchParams, window, location: new URL(path, "https://helpmedoctor.ru"),
+      document: { referrer, querySelector: () => ({ textContent: "Чтение ЭКГ" }) },
+      localStorage: { getItem: k => data.get(k), setItem: (k,v) => data.set(k,v) },
+    });
+    return window.__hmdTraffic;
+  }
+  visit("/blog/ekg/", "https://www.google.com/search?q=учить+ЭКГ&token=private");
+  visit("/", "https://helpmedoctor.ru/blog/ekg/");
+  const src = cleanAttribution(visit("/app", "https://helpmedoctor.ru/", "?login=private"));
+  assert.equal(src.last, "/");
+  const lines = attributionLines(src, "home", "yandex");
+  assert.ok(lines.includes("Запрос: учить ЭКГ") && lines.includes("Регистрация: Яндекс"));
+  assert.deepEqual(lines.filter(s => s.includes("/blog/")), ["Статья входа: Чтение ЭКГ · /blog/ekg/"]);
+  assert.doesNotMatch(JSON.stringify([...data]), /private/);
+  data.clear();
+  const vk = cleanAttribution(visit("/app", "", "?utm_source=vk&utm_term=a%26b&code=private"));
+  assert.ok(attributionLines(vk).includes("Источник: ВКонтакте"));
+  assert.ok(attributionLines(vk).includes("Ключ UTM: a&b"));
+  assert.doesNotMatch(JSON.stringify(vk), /private/);
+});
+
+test("способ входа и рекламное слово не подменяют поисковую фразу", async () => {
+  const { cleanAttribution, attributionLines } = await import("../src/lib/attribution.js");
+  assert.deepEqual(attributionLines(null, "oauth_yandex"), ["Источник: не передан", "Регистрация: Яндекс"]);
+  const lines = attributionLines(cleanAttribution({r: "ya.ru", u: "term=лекция"}));
+  assert.ok(lines.includes("Запрос: поисковик не передал") && lines.includes("Ключ UTM: лекция"));
+  assert.equal(cleanAttribution({r: "google.com.example.org", q: "private"}).query, "");
+  assert.ok(attributionLines(null, "vk_group", "bot").includes("Источник: ВКонтакте"));
+  assert.ok(attributionLines(null, "site_b_ekg", "bot").includes("Статья: /blog/ekg/"));
+});

@@ -496,7 +496,7 @@ async function boot() {
     // app.html убирает параметры из адреса до загрузки Метрики (код входа не должен уходить в аналитику) и оставляет их в window.__hmdQs
     const qs = new URLSearchParams(window.__hmdQs ?? location.search);
     const handoff = qs.get("login");
-    if (qs.get("from")) sessionStore("hmd_from", qs.get("from").slice(0, 40));
+    if (qs.get("from")) sessionStore("hmd_from", qs.get("from").slice(0, 64));
     // Промокод из ссылки (/app?promo=КОД) — применим сразу после входа или регистрации
     if (qs.get("promo")) sessionStore("hmd_promo", qs.get("promo").slice(0, 32));
     // Личная ссылка партнёра (?ref=r_<код>, или сохранённая сайтом) — метка уходит в регистрацию любым способом входа
@@ -611,7 +611,7 @@ async function oauthStart(provider, mode = "login", btn = null) {
   try {
     const cn = [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, "0")).join("");
     sessionStore("hmd_oauth_cn", mode === "login" ? cn : "");
-    const { url } = await api("POST", "/auth/oauth/start", { provider, mode, cn, from: sessionStore("hmd_from") || "" });
+    const { url } = await api("POST", "/auth/oauth/start", { provider, mode, cn, from: sessionStore("hmd_from") || "", attribution: registrationSource() });
     goal(`auth_${provider}`, { mode });
     location.href = url;
   } catch (e) {
@@ -629,7 +629,13 @@ function logout(reload = true) {
   S.token = null;
   store(TOKEN_KEY, null);
   try { S.ws?.close(); } catch {}
-  if (reload) location.hash = "";
+  if (reload) {
+    // Явный выход на общем устройстве. Следующий аккаунт не должен унаследовать поиск и статью.
+    for (const key of ["hmd_src", "hmd_article", "hmd_last_page", "hmd_src_sent"]) store(key, null);
+    window.__hmdTraffic = null;
+    sessionStore("hmd_from", "");
+    location.hash = "";
+  }
   if (!IN_TG) renderLogin();
 }
 
@@ -648,7 +654,7 @@ async function renderLogin() {
   // Способы входа и код для бота запрашиваем вместе — экран рисуется один раз, без прыжков
   const [cfg, lr] = await Promise.all([
     api("GET", "/config").catch(() => ({ providers: [] })),
-    api("POST", "/auth/login", { from: sessionStore("hmd_from") || "" }).catch((e) => ({ error: e.message })),
+    api("POST", "/auth/login", { from: sessionStore("hmd_from") || "", attribution: registrationSource() }).catch((e) => ({ error: e.message })),
   ]);
   const providers = ["yandex", "google"].filter((p) => (cfg.providers || []).includes(p));
   // Порядок: Telegram (прогресс общий с ботом), затем Яндекс ID и Google
@@ -731,18 +737,16 @@ function loadMe() {
 }
 
 // ---------------------------------------------------
-// Откуда пришёл человек: сайт сохраняет первое касание (hmd_src: внешний источник, страница входа, UTM) и последнюю
-// страницу перед переходом. Отправляем один раз на аккаунт — сервер запишет, только если регистрация свежая.
-// ---------------------------------------------------
-(() => {
+// Передаём источник до создания аккаунта, чтобы он попал уже в первое уведомление.
+function registrationSource() {
+  if (IN_TG) return null;
+  if (window.__hmdTraffic) return window.__hmdTraffic;
   try {
-    if (localStorage.getItem("hmd_src")) return;
-    let host = "";
-    try { host = document.referrer ? new URL(document.referrer).hostname.replace(/^www\./, "") : ""; } catch {}
-    if (/(^|\.)helpmedoctor\.ru$|workers\.dev$/.test(host)) host = "";
-    localStorage.setItem("hmd_src", JSON.stringify({ r: host, l: location.pathname, u: "", at: Date.now() }));
+    const src = JSON.parse(localStorage.getItem("hmd_src"));
+    if (src) return { ...src, p: localStorage.getItem("hmd_last_page") || "" };
   } catch {}
-})();
+  return null;
+}
 
 function metrikaClientId() {
   return new Promise((resolve) => {
@@ -769,9 +773,10 @@ async function sendAttribution() {
     const uid = S.me?.profile?.uid;
     // Мини-приложение в Telegram — человек пришёл через бота, сайт тут ни при чём
     if (IN_TG || !uid || localStorage.getItem("hmd_src_sent") === String(uid)) return;
-    const src = JSON.parse(localStorage.getItem("hmd_src") || "null") || {};
+    const src = registrationSource();
+    if (!src) return;
     const cid = await metrikaClientId();
-    await api("POST", "/attribution", { r: src.r || "", l: src.l || "", u: src.u || "", p: localStorage.getItem("hmd_last_page") || "", at: src.at || 0, cid });
+    await api("POST", "/attribution", { ...src, cid });
     localStorage.setItem("hmd_src_sent", String(uid));
   } catch {}
 }

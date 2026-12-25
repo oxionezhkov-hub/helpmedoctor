@@ -108,6 +108,7 @@ ${noindex ? "" : `<link rel="canonical" href="${canonical}">\n`}<meta name="robo
 <script>try{var t=localStorage.getItem("hmd_theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="preload" href="/fonts/literata-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/site.css">
+<script defer src="/traffic.js"></script>
 <script src="/site.js" defer></script>
 ${extra}
 ${METRIKA_HEAD}
@@ -763,7 +764,7 @@ function legalPage(doc) {
 <article class="article legal">
   <div class="page-head" style="padding-bottom:0">${c.html}</div>
   <h1>${esc(doc.title)}</h1>
-  <div class="meta"><span>Редакция от ${fmtDate(LEGAL_UPDATED)}</span></div>
+  <div class="meta"><span>Редакция от ${fmtDate(doc.updated || LEGAL_UPDATED)}</span></div>
   ${doc.body.trim()}
 </article>`;
   return layout({ page: doc.slug, sticky: false, popup: false, headOpts: { title: doc.title, description: doc.description, canonical: url }, main });
@@ -961,7 +962,7 @@ function sitemap() {
     ...PAGES.map((p) => ({ loc: `${SITE}${p.loc}`, lastmod: p.lastmod || SITE_UPDATED, pr: p.pr })),
     { loc: `${SITE}/blog/`, lastmod: ARTICLES.map((a) => a.updated || a.date).sort().pop(), pr: "0.8" },
     ...ARTICLES.map((a) => ({ loc: `${SITE}/blog/${a.slug}/`, lastmod: a.updated || a.date, pr: "0.7" })),
-    ...[OFFER, PRIVACY, PARTNER_OFFER].map((d) => ({ loc: `${SITE}/${d.slug}/`, lastmod: LEGAL_UPDATED, pr: "0.2" })),
+    ...[OFFER, PRIVACY, PARTNER_OFFER].map((d) => ({ loc: `${SITE}/${d.slug}/`, lastmod: d.updated || LEGAL_UPDATED, pr: "0.2" })),
   ];
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

@@ -56,7 +56,8 @@ const step = (name) => console.log(`✔ ${name}`);
 
 // ---------------------------------------------------------------- бот
 const U = "777";
-await text(U, "/start");
+await text(U, "/start tg_ch");
+await waitFor(() => sent("1326867567").some(m => m.text.includes("Новый пользователь") && m.text.includes("Источник: Telegram-канал")), "initial source");
 await waitFor(() => sent(U).some((m) => m.text.includes("Добро пожаловать") && m.text.includes("Кто вы")), "welcome");
 step("бот: /start регистрирует нового пользователя и начинает анкету");
 
@@ -78,6 +79,7 @@ await waitFor(() => sent(U).some((m) => m.text.includes("Профиль гото
 const adminCard = (chat) => tgCalls().filter((c) => c.method === "editMessageText" && String(c.chat_id) === chat).map((c) => c.text);
 await waitFor(() => adminCard("1326867567").some((t) => t.startsWith("🆕 Новый пользователь") && t.includes("Анкета") && t.includes("Терапевт") && t.includes("Сложность: Средняя")), "admin onboarding");
 await waitFor(() => adminCard("1000000002").some((t) => t.includes("Новый пользователь") && t.includes("гастроэнтерология")), "second admin onboarding");
+assert.ok(adminCard("1326867567").some((t) => t.includes("Регистрация: Telegram-бот") && t.includes("Источник: Telegram-канал") && t.includes("Анкета")));
 assert.ok(!sent("1326867567").some((m) => m.text.startsWith("📝 Анкета")), "анкета не отдельным сообщением");
 await waitFor(() => sent(U).some((m) => m.text.includes("Пока пациент готовится")), "about ask");
 await text(U, "4 курс, Сеченовский, хочу научиться ставить диагноз");
@@ -557,7 +559,7 @@ step("админка: дашборд, 12 отчётов (включая расх
 const card = await adm(admTok, "GET", `/user/${U}`);
 assert.equal(card.status, 200);
 let chat = (await aq("chat", { uid: U, limit: 2000 })).rows;
-assert.ok(chat.some((c) => c.dir === "in" && c.kind === "command" && c.text === "/start"), "входящая команда в переписке");
+assert.ok(chat.some((c) => c.dir === "in" && c.kind === "command" && c.text === "/start tg_ch"), "входящая команда в переписке");
 assert.ok(chat.some((c) => c.dir === "in" && c.kind === "button"), "нажатия кнопок в переписке");
 assert.ok(chat.some((c) => c.dir === "out" && c.text.includes("Добро пожаловать")), "ответы бота в переписке");
 const pidAdm = card.data.view.patients[0].id;
@@ -710,15 +712,16 @@ step("удаление: тест и пациент удаляются, опыт 
 
 // ---------------------------------------------------------------- Google / Яндекс и привязка Telegram
 const CN = "e2ebrowsernonce";
-async function oauth(provider, { mode = "login", token = null, code = null, cookie: withCookie = true } = {}) {
+async function oauth(provider, { mode = "login", token = null, code = null, cookie: withCookie = true, attribution = null } = {}) {
   const r = await fetch(`${BASE}/api/auth/oauth/start`, {
     method: "POST", headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-    body: JSON.stringify({ provider, mode, from: "e2e", cn: CN }),
+    body: JSON.stringify({ provider, mode, from: "e2e", cn: CN, attribution }),
   });
   assert.equal(r.status, 200, await r.clone().text());
   const cookie = (r.headers.get("set-cookie") || "").split(";")[0];
   assert.match(cookie, /^hmd_oa=/);
   const u = new URL((await r.json()).url);
+  if (attribution) assert.doesNotMatch(Buffer.from(u.searchParams.get("state").split(".")[0], "base64url").toString(), /private_search/);
   if (code) u.searchParams.set("code", code);
   const cb = await fetch(`${BASE}${u.pathname}${u.search}`, { headers: withCookie ? { Cookie: cookie } : {}, redirect: "manual" });
   assert.equal(cb.status, 302);
@@ -748,6 +751,8 @@ await api(g1, "POST", "/attribution", { r: "vk.com", l: "/", p: "/", u: "" });
   const src = card.view.profile.src;
   assert.equal(src.channel, "Поиск: Яндекс", JSON.stringify(src));
   assert.equal(src.land, "/blog/troponin/");
+  assert.ok(card.attribution.includes("Источник: Яндекс (поиск)"));
+  assert.ok(card.attribution.includes("Регистрация: Google"));
   assert.equal(src.last, "/blog/oak/");
   assert.equal(src.cid, "1759312345678901234");
   const srcRep = await aq("report", { name: "sources", from: Date.now() - 86400000, to: Date.now() + 60000 });
@@ -784,7 +789,9 @@ await api(g1, "POST", "/attribution", { r: "vk.com", l: "/", p: "/", u: "" });
   const payload = Buffer.from(JSON.stringify({ uid: gme.profile.uid, k: "unsub" })).toString("base64url");
   const t = `${payload}.${crypto.createHmac("sha256", "test-secret").update(`data:${payload}`).digest("base64url")}`;
   assert.ok((await (await fetch(`${BASE}/api/email/off?t=x.y`)).text()).includes("недействительна"));
-  assert.ok((await (await fetch(`${BASE}/api/email/off?t=${encodeURIComponent(t)}`)).text()).includes("больше не будем"));
+  const offUrl = `${BASE}/api/email/off?t=${encodeURIComponent(t)}`;
+  assert.ok((await (await fetch(offUrl)).text()).includes("Отключить напоминания"));
+  assert.ok((await (await fetch(offUrl, { method: "POST" })).text()).includes("Напоминания отключены"));
   assert.equal((await api(g1, "GET", "/me")).data.profile.email_off, true, "напоминания на почту отключены");
 }
 assert.match(gme.profile.uid, /^w\d{12}$/);
@@ -1162,4 +1169,24 @@ assert.ok(daily.text.includes("Воронка") && daily.text.includes("Пыта
 step("админка и cron отвечают; итоги дня с воронкой");
 
 ws.close();
+// Передача первого касания через оба веб-входа. Используются только локальные заглушки.
+{
+  const attribution = { r: "google.com", q: "private_search", l: "/blog/ekg/", title: "Тест ЭКГ", at: Date.now() };
+  const loc = await oauth("yandex", { code: "test:y-traffic:traffic@example.com:Источник", attribution });
+  const result = await api(null, "GET", `/auth/poll?code=${loc.searchParams.get("login")}&cn=${CN}`);
+  const token = result.data.token;
+  const profile = (await api(token, "GET", "/me")).data.profile;
+  assert.ok(profile.uid && !profile.src);
+  await api(token, "POST", "/attribution", { ...attribution, r: "vk.com", cid: "112233" });
+  const card = (await adm(admTok, "GET", `/user/${profile.uid}`)).data;
+  assert.equal(card.view.profile.src.cid, "112233");
+  assert.ok(card.attribution.includes("Запрос: private_search"));
+  assert.ok(card.attribution.includes("Регистрация: Яндекс"));
+  assert.ok(card.attribution.includes("Статья входа: Тест ЭКГ · /blog/ekg/"));
+  const login = await api(null, "POST", "/auth/login", { from: "vk_group", attribution: { l: "/app", u: "source=vk&campaign=practise" } });
+  await text("918271", "/start login_" + login.data.code);
+  await waitFor(async () => (await adm(admTok, "GET", "/user/918271")).data.attribution?.includes("Кампания: practise"), "source from Telegram login");
+  const viaBot = (await adm(admTok, "GET", "/user/918271")).data.attribution;
+  assert.ok(viaBot.includes("Источник: ВКонтакте") && viaBot.includes("Регистрация: Сайт через Telegram"));
+}
 console.log("\nВсе проверки пройдены ✅");

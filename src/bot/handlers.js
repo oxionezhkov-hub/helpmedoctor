@@ -54,8 +54,9 @@ export async function handleUpdate(env, update, { trustedFounder = false } = {})
     const payload = /^\/start\s+(\S+)/.exec(msg?.text || "")?.[1] || "";
     // Вход на сайт через бота: метка источника пришла с сайта вместе с кодом входа
     let ref = payload && !/^(login|link)_/.test(payload) ? payload.slice(0, 64) : "";
-    if (payload.startsWith("login_")) ref = await hubStub(env).loginRef(payload.slice(6)).catch(() => "");
-    const { isNew } = await user.init(uid, { first_name: from.first_name, username: from.username, ref });
+    const login = payload.startsWith("login_") ? await hubStub(env).loginSource(payload.slice(6)).catch(() => null) : null;
+    if (login) ref = login.ref;
+    const { isNew } = await user.init(uid, { first_name: from.first_name, username: from.username, ref, via: login ? "web_tg" : "bot", src: login?.src });
     ctx.isNew = isNew;
     ctx.adminReply = await logIncoming(ctx, msg, cb);
     if (cb) await onCallback(ctx, cb);
