@@ -823,6 +823,7 @@ function userHub(h, { uid }) {
   if (!row) return null;
   return {
     user: publicUserRow(row),
+    signupSource: h.one("SELECT source FROM events WHERE uid = ? AND type = 'signup' ORDER BY ts LIMIT 1", uid)?.source,
     // Все привязанные входы с датой и именем в аккаунте + веб-аккаунты, склеенные с этим профилем
     identities: h.all("SELECT provider, email, name, created_at FROM identities WHERE uid = ? ORDER BY created_at", uid),
     aliases: h.all("SELECT from_uid, created_at FROM aliases WHERE to_uid = ? ORDER BY created_at", uid),

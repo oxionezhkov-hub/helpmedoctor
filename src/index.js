@@ -15,6 +15,7 @@ import { emailProviderColumn, verifyEmailWebhook } from "./lib/email-funnel.js";
 import { founderWebhookToken } from "./lib/founder-webhook.js";
 import { OUTREACH_CRON, outreachCron } from "./lib/outreach.js";
 import { adminApi } from "./admin-api.js";
+import { cleanAttribution } from "./lib/attribution.js";
 import { faceSvg } from "./lib/face.js";
 import { protoApi } from "./proto.js";
 import { vkFeedPush, vkFeedRss, vkFeedImage, vkFeedPage, vkFeedHits } from "./lib/vkfeed.js";
@@ -160,13 +161,16 @@ async function api(request, env, url) {
     const { initData } = await readJson(request);
     const tgUser = await verifyInitData(env, initData);
     if (!tgUser) return json({ error: "Не удалось проверить вход через Telegram" }, 401);
-    await userStub(env, tgUser.id, "miniapp").init(tgUser.id, tgUser);
+    const start = new URLSearchParams(initData).get("start_param") || "";
+    const ref = /^(login|link)_/.test(start) ? "" : start.replace(/[^\w-]/g, "").slice(0, 64);
+    await userStub(env, tgUser.id, "miniapp").init(tgUser.id, { ...tgUser, via: "miniapp", ref });
     return json({ token: await createSession(env, tgUser.id) });
   }
   if (path === "/auth/login" && method === "POST") {
     const code = newLoginCode();
-    const { from = "" } = await readJson(request);
-    await hubStub(env).createLogin(code, { ref: String(from).replace(/[^\w-]/g, "").slice(0, 40) });
+    const { from = "", attribution } = await readJson(request);
+    const ref = String(from).replace(/[^\w-]/g, "").slice(0, 64);
+    await hubStub(env).createLogin(code, { ref, src: attribution ? cleanAttribution(attribution, ref) : null });
     return json({ code, ...loginLinks(env, code) });
   }
   if (path === "/auth/poll" && method === "GET") {
@@ -276,7 +280,7 @@ async function api(request, env, url) {
   let om = path.match(/^\/auth\/oauth\/(\w+)\/callback$/);
   if (om && method === "GET" && PROVIDERS[om[1]]) return oauthCallback(request, env, url, om[1]);
   if (path === "/auth/oauth/start" && method === "POST") {
-    const { provider, mode = "login", from = "", cn = "" } = await readJson(request);
+    const { provider, mode = "login", from = "", cn = "", attribution } = await readJson(request);
     if (!enabledProviders(env).includes(provider)) return json({ error: "Этот способ входа сейчас недоступен" }, 400);
     let owner = null;
     if (mode === "link") {
@@ -284,8 +288,14 @@ async function api(request, env, url) {
       if (!owner) return json({ error: "Нужно войти", code: "auth" }, 401);
     }
     const nonce = randomToken(16);
+    // Поисковый запрос и страницы не должны уходить провайдеру в URL авторизации.
+    if (mode === "login" && attribution) {
+      await hubStub(env).createLogin("traffic:" + nonce, {
+        purpose: "traffic", src: cleanAttribution(attribution, String(from).slice(0, 64)),
+      }).catch(() => {}); // сбой аналитики не блокирует вход
+    }
     // mode "admin" — вход в админку: только существующий аккаунт, привязанный к Telegram админа (см. oauthCallback)
-    const state = await signData(env, { p: provider, m: mode === "link" ? "link" : mode === "admin" ? "admin" : "login", u: owner, n: nonce, c: String(cn).replace(/[^\w-]/g, "").slice(0, 40), r: String(from).replace(/[^\w-]/g, "").slice(0, 40), exp: Date.now() + 10 * 60000 });
+    const state = await signData(env, { p: provider, m: mode === "link" ? "link" : mode === "admin" ? "admin" : "login", u: owner, n: nonce, c: String(cn).replace(/[^\w-]/g, "").slice(0, 40), r: String(from).replace(/[^\w-]/g, "").slice(0, 64), exp: Date.now() + 10 * 60000 });
     const secure = siteOrigin(request, env).startsWith("https:") ? "; Secure" : "";
     return json({ url: authorizeUrl(env, provider, state, redirectUri(provider, siteOrigin(request, env))) }, 200, {
       "Set-Cookie": `${OAUTH_COOKIE}=${nonce}; Path=/api/auth/oauth/; Max-Age=600; HttpOnly; SameSite=Lax${secure}`,
@@ -627,7 +637,10 @@ async function oauthCallback(request, env, url, provider) {
     uid = newWebUid();
     const r = await hub.identityLink(provider, id.sub, uid, meta);
     if (r.error) uid = (await hub.identityGet(provider, id.sub)).uid; // параллельный вход тем же аккаунтом
-    else await userStub(env, uid, "web").init(uid, { first_name: id.name || "Доктор", ref: st.r || `oauth_${provider}` });
+    else {
+      const touch = await hub.loginSource("traffic:" + nonce, "traffic").catch(() => null);
+      await userStub(env, uid, "web").init(uid, { first_name: id.name || "Доктор", ref: st.r || "", via: provider, src: touch?.src });
+    }
   }
   // Код привязан к браузеру, начавшему вход (nonce в sessionStorage): чужую ссылку ?login= подсунуть нельзя
   if (!st.c) return back("auth_error=state");

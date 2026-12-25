@@ -15,7 +15,7 @@ import { aiJson, aiText, aiTextStream, transcribe } from "../lib/ai.js";
 import * as P from "../lib/prompts.js";
 import { krForPatient, krText, matchKr } from "../lib/kr.js";
 import * as G from "../lib/game.js";
-import { cleanAttribution } from "../lib/attribution.js";
+import { attributionLines, cleanAttribution } from "../lib/attribution.js";
 import { clampStr, daysBetween, declDays, esc, toTelegramHtml, fixMedTerms, isRefusal, meaningfulItems, mskDate, pick, stripForeignDeep, UserError, userError } from "../lib/util.js";
 import { appBtn, tg } from "../lib/telegram.js";
 import { sendPush, validSubscription, vapidKeys } from "../lib/webpush.js";
@@ -85,10 +85,14 @@ export class UserDO extends DurableObject {
         prof = G.newProfile(uid, { name: meta.first_name, username: meta.username });
         isNew = true;
       }
-      if (isNew && meta.ref) prof.ref = clampStr(meta.ref, 64);
+      if (isNew) {
+        if (meta.ref) prof.ref = clampStr(meta.ref, 64);
+        if (meta.via) prof.signupVia = meta.via;
+        if (meta.src) prof.src = meta.src;
+      }
       G.ensureDailyTask(prof);
       await this.ctx.storage.put(PROFILE, prof);
-      await this.hub().registerUser(prof.uid, { name: prof.name, username: prof.username, isNew, ref: prof.ref || "" });
+      await this.hub().registerUser(prof.uid, { name: prof.name, username: prof.username, isNew, ref: prof.ref || "", src: prof.src, via: prof.signupVia });
       // Пришёл по личной ссылке (r_<код>) — навсегда закрепляем за пригласившим
       const code = isNew && refFromLabel(prof.ref);
       if (code) {
@@ -98,7 +102,10 @@ export class UserDO extends DurableObject {
           await this.ctx.storage.put(PROFILE, prof);
         }
       }
-      if (isNew) await this.track("signup", { ref: prof.ref || null });
+      if (isNew) {
+        await this.track("signup", { ref: prof.ref || null });
+        if (prof.src) await this._trackAttribution(prof.src);
+      }
     } else {
       let changed = G.ensureDailyTask(prof);
       if (meta.username && meta.username !== prof.username) {
@@ -1859,12 +1866,28 @@ export class UserDO extends DurableObject {
   /** Откуда пришёл (первое касание на сайте): пишем один раз и только для свежей регистрации — иначе это уже не источник */
   async setAttribution(raw = {}) {
     const prof = await this.profile();
-    if (prof.src) return { ok: true, kept: true };
+    const src = cleanAttribution(raw, prof.ref);
+    if (prof.src) {
+      // ClientID приходит асинхронно. Не меняем первое касание при повторном входе.
+      if (!prof.src.cid && src.cid && src.at && src.at === prof.src.at) {
+        prof.src.cid = src.cid;
+        await this.ctx.storage.put(PROFILE, prof);
+        await this.hub().upsertUser(prof.uid, this.summary(prof));
+      }
+      return { ok: true, kept: true };
+    }
+    if (["bot", "miniapp"].includes(prof.signupVia)) return { ok: true, skipped: "telegram" };
     if (!prof.registered_at || Date.now() - prof.registered_at > 3 * 86400000) return { ok: true, skipped: "old" };
-    prof.src = cleanAttribution(raw);
+    prof.src = src;
     await this.ctx.storage.put(PROFILE, prof);
-    await this.track("attribution", { channel: prof.src.channel, host: prof.src.host, land: prof.src.land, last: prof.src.last, utm: prof.src.utm });
+    await this._trackAttribution(src);
+    const details = attributionLines(src, prof.ref, prof.signupVia).map(esc).join("\n");
+    await this.hub().userNote(prof.uid, "attribution", details).catch((e) => console.error("source note", e));
     return { ok: true };
+  }
+
+  async _trackAttribution({ channel, host, land, last, utm }) {
+    await this.track("attribution", { channel, host, land, last, utm });
   }
 
   async trackEvent(type, meta = {}, opts = {}) {
@@ -2537,7 +2560,7 @@ const fmtRub = (v) => Number(v).toLocaleString("ru", { maximumFractionDigits: 2 
 
 export function publicProfile(prof) {
   const lvl = G.levelInfo(prof.xp || 0);
-  const { payments, daily_patients, push_subs, ...rest } = prof;
+  const { payments, daily_patients, push_subs, src, ...rest } = prof;
   return {
     ...rest,
     level_info: lvl,

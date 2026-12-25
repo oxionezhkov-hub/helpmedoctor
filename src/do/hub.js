@@ -7,6 +7,7 @@ import { DurableObject } from "cloudflare:workers";
 import { adminIds, REFERRAL, AI_CAP_DEFAULT, AI_FALLBACKS, AI_FREE_NEURONS_PER_DAY, AUTOPAY_MAX_FAILS, PLANS, planPrice, productLabel, renewPrice, miniAppBase } from "../config.js";
 import { cancelSubscription, chargeSubscription } from "../lib/tochka.js";
 import { confirmPayment, PAY_POLL } from "../lib/payments.js";
+import { attributionLines } from "../lib/attribution.js";
 import { mskDate, mskParts, utcDate } from "../lib/util.js";
 import { FOUNDER_EVENT_ID, FOUNDER_INBOX, FOUNDER_OUTBOX, founderOwner } from "../lib/founder.js";
 import { tg, btn } from "../lib/telegram.js";
@@ -118,6 +119,7 @@ export class HubDO extends DurableObject {
     this.addColumn("logins", "purpose", "TEXT");
     this.addColumn("logins", "owner", "TEXT");
     this.addColumn("logins", "ref", "TEXT");
+    this.addColumn("logins", "traffic", "TEXT");
     this.addColumn("feedback", "task_id", "INTEGER");
     // Когда задача закрыта — для вкладки «История» в трекере
     this.addColumn("tasks", "done_at", "INTEGER");
@@ -175,7 +177,7 @@ export class HubDO extends DurableObject {
   // ---------------------------------------------------
   // Пользователи
   // ---------------------------------------------------
-  async registerUser(uid, { name = "", username = "", isNew = false, ref = "" } = {}) {
+  async registerUser(uid, { name = "", username = "", isNew = false, ref = "", src = null, via = "" } = {}) {
     uid = String(uid);
     const existed = !!this.one("SELECT 1 AS x FROM users WHERE uid = ?", uid);
     this.sql.exec(
@@ -185,7 +187,7 @@ export class HubDO extends DurableObject {
     this.refreshSearch(uid);
     if (!existed && isNew) {
       this.bump("new_users");
-      await this.notifyNewUser(uid, name, username, ref);
+      await this.notifyNewUser(uid, name, username, ref, src, via);
     }
   }
 
@@ -328,9 +330,9 @@ export class HubDO extends DurableObject {
   // ---------------------------------------------------
   // Вход на сайт и в админку через бота
   // ---------------------------------------------------
-  async createLogin(code, { purpose = null, owner = null, ref = "" } = {}) {
+  async createLogin(code, { purpose = null, owner = null, ref = "", src = null } = {}) {
     this.sql.exec("DELETE FROM logins WHERE created_at < ?", Date.now() - LOGIN_TTL_MS);
-    this.sql.exec("INSERT INTO logins (code, uid, created_at, purpose, owner, ref) VALUES (?, NULL, ?, ?, ?, ?)", code, Date.now(), purpose, owner, String(ref || "").slice(0, 64));
+    this.sql.exec("INSERT INTO logins (code, uid, created_at, purpose, owner, ref, traffic) VALUES (?, NULL, ?, ?, ?, ?, ?)", code, Date.now(), purpose, owner, String(ref || "").slice(0, 64), src ? JSON.stringify(src) : null);
   }
 
   /** Подтверждение кода из бота. Возвращает { purpose } или false, если код устарел или он для другого действия */
@@ -374,9 +376,12 @@ export class HubDO extends DurableObject {
     this.sql.exec("DELETE FROM logins WHERE code = ?", code);
   }
 
-  /** Источник регистрации (метка from с сайта) для входа через бота */
-  async loginRef(code) {
-    return this.one("SELECT ref FROM logins WHERE code = ?", code)?.ref || "";
+  /** Только контекст действующего входа, без данных аккаунта. */
+  async loginSource(code, purpose = "login") {
+    const row = this.one("SELECT ref, purpose, traffic FROM logins WHERE code = ? AND created_at >= ?", code, Date.now() - LOGIN_TTL_MS);
+    if (!row || (row.purpose || "login") !== purpose) return null;
+    if (purpose === "traffic") await this.deleteLogin(code);
+    return { ref: row.ref || "", src: row.traffic ? JSON.parse(row.traffic) : null };
   }
 
   // ---------------------------------------------------
@@ -846,14 +851,15 @@ export class HubDO extends DurableObject {
   }
 
   /** Новые пользователи: при наплыве (больше 20 в час) — одно сообщение в час */
-  async notifyNewUser(uid, name, username, ref) {
+  async notifyNewUser(uid, name, username, ref, src, via) {
     const now = Date.now();
     const w = this.getMeta("nu_window", { start: now, count: 0, pending: [] });
     if (now - w.start > HOUR) Object.assign(w, { start: now, count: 0 });
     w.count += 1;
-    const line = `${esc(name || "—")} ${username ? "@" + esc(username) : ""} ${uid}${ref ? ` · из «${esc(ref)}»` : ""}`;
+    const line = `${esc(name || "—")} ${username ? "@" + esc(username) : ""} ${uid}`;
+    const details = attributionLines(src, ref, via).map(esc).join("\n");
     if (w.count > 20) {
-      w.pending = [...(w.pending || []), line].slice(-200);
+      w.pending = [...(w.pending || []), line + "\n" + details].slice(-200);
       this.setMeta("nu_window", w);
       await this.wake(w.start + HOUR);
       return;
@@ -866,14 +872,14 @@ export class HubDO extends DurableObject {
     const mids = {};
     await Promise.all(this.adminTargets("new_user").map(async (id) => {
       try {
-        const mid = await bot.send(id, head, kb);
+        const mid = await bot.send(id, head + "\n" + details, kb);
         if (mid) mids[id] = mid;
       } catch (e) {
         console.error("notifyNewUser", e);
       }
     }));
     const cards = this.userCards();
-    cards[uid] = { ts: Date.now(), head, kb, parts: {}, mids };
+    cards[uid] = { ts: Date.now(), head, kb, parts: { attribution: details }, mids };
     this.setMeta("nu_cards", cards);
   }
 
@@ -896,7 +902,7 @@ export class HubDO extends DurableObject {
     uid = String(uid);
     const cards = this.userCards();
     const card = cards[uid];
-    const order = ["onboarding", "first_patient"];
+    const order = ["attribution", "onboarding", "first_patient"];
     if (card) {
       card.parts[part] = short;
       this.setMeta("nu_cards", cards);
@@ -904,6 +910,7 @@ export class HubDO extends DurableObject {
       const bot = tg(this.env, { log: false });
       await Promise.all(Object.entries(card.mids || {}).map(([id, mid]) => bot.edit(id, mid, text, card.kb).catch((e) => console.error("userNote", e))));
     }
+    if (part === "attribution") return;
     // Тем, у кого карточки нет (выключены уведомления о новых), — отдельно, если этот вид уведомлений включён
     const has = new Set(Object.keys(card?.mids || {}));
     const rest = this.adminTargets(kind).filter((id) => !has.has(String(id)));
@@ -915,7 +922,16 @@ export class HubDO extends DurableObject {
     if (!w?.pending?.length || Date.now() - w.start < HOUR) return;
     const list = w.pending;
     this.setMeta("nu_window", { start: Date.now(), count: 0, pending: [] });
-    await this.notifyAdmin(`🆕 <b>Ещё ${list.length} новых пользователей за час</b>\n${list.slice(0, 40).join("\n")}${list.length > 40 ? "\n…" : ""}`, "new_user");
+    // Сохраняем один дайджест в час, не разрезая HTML-сущности или строки пользователей.
+    let digest = `🆕 <b>Ещё ${list.length} новых пользователей за час</b>`;
+    let shown = 0;
+    for (const entry of list.slice(0, 40)) {
+      if (digest.length + entry.length > 3950) break;
+      digest += "\n\n" + entry;
+      shown++;
+    }
+    if (shown < list.length) digest += `\nЕщё ${list.length - shown} — в разделе «Пользователи» админки.`;
+    await this.notifyAdmin(digest, "new_user");
   }
 
   async checkAiErrors() {

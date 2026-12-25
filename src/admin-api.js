@@ -4,6 +4,7 @@
 // =====================================================
 import { ADMIN_NAMES, adminIds, AI_FREE_NEURONS_PER_DAY, PLANS } from "./config.js";
 import { ADMIN_SESSION_TTL_MS, bearer, createSession, loginLinks, newLoginCode, safeEqual, verifyInitData, verifySession } from "./lib/auth.js";
+import { attributionLines } from "./lib/attribution.js";
 import { aiText } from "./lib/ai.js";
 import { declDays, esc, json, toTelegramHtml, userError } from "./lib/util.js";
 import { fetchPayment, isPaidStatus } from "./lib/tochka.js";
@@ -137,7 +138,10 @@ export async function adminApi(request, env, url, ctx) {
       const uid = m[1];
       const [h, view] = await Promise.all([hub.admin("user_hub", { uid }, admin), userStub(env, uid, "admin").adminView()]);
       if (!h && !view) return json({ error: "Пользователь не найден" }, 404);
-      return json({ ...(h || {}), view });
+      const p = view?.profile, u = h?.user;
+      const src = p?.src || (u?.src_channel ? { channel: u.src_channel, host: u.src_host, land: u.src_land, last: u.src_last, utm: u.src_utm } : null);
+      const via = p?.signupVia || (["bot", "miniapp"].includes(h?.signupSource) ? h.signupSource : "");
+      return json({ ...(h || {}), view, attribution: attributionLines(src, p?.ref || u?.ref, via) });
     }
     m = path.match(/^\/user\/(w?\d+)\/patient\/([\w-]+)$/);
     if (m && method === "GET") {

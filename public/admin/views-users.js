@@ -250,7 +250,7 @@ const TAB_RENDER = {
             <dt>Анкета</dt><dd>${p.onboarding_done === false ? html`<span class="badge warn">не пройдена</span>` : p.about || p.expectations ? "заполнена" : "пропущена"}</dd>
             <dt>Специальность</dt><dd>${p.profession || "—"}</dd>
             <dt>Разделы</dt><dd>${(p.specializations || u.specs || []).join(", ") || "—"}</dd>
-            <dt>Откуда пришёл</dt><dd>${srcBlock(p.src, p.ref || u.ref)}</dd>
+            <dt>Откуда пришёл</dt><dd>${srcBlock(d.attribution, p.src, u)}</dd>
             ${p.student ? html`<dt>Студенческий</dt><dd>${{ approved: html`<span class="badge ok">подтверждён</span>`, pending: html`<span class="badge warn">на проверке</span>`, declined: html`<span class="badge">отклонён</span>` }[p.student.status] || "—"} <span class="muted">${new Date(p.student.at).toLocaleDateString("ru")}</span></dd>` : ""}
             <dt>Где работает</dt><dd>${SOURCES[u.last_source] || "—"}</dd>
             <dt>Напоминания</dt><dd>${p.notifications === false ? "выключены" : "включены"}</dd>
@@ -591,17 +591,17 @@ function consultBlock(c, n) {
   </div>`;
 }
 
-/** Откуда пришёл: канал (поиск, соцсеть, реклама, сайт), страница входа и последняя перед регистрацией, UTM, метка кнопки */
-const SITE = "https://helpmedoctor.ru";
-function srcBlock(src, ref) {
-  if (!src && !ref) return html`<span class="muted">нет данных (пришёл через бота или до 01.10)</span>`;
-  const page = (path) => (path ? html`<a href="${SITE}${path}" target="_blank" rel="noopener">${path}</a>` : "—");
-  return html`<div class="stack-sm" style="gap:2px">
-    ${src ? html`<div><b>${src.channel}</b>${src.host ? html` <span class="muted small">· ${src.host}</span>` : ""}</div>
-      <div class="small">Первая страница: ${page(src.land)}</div>
-      ${src.last && src.last !== src.land ? html`<div class="small">Перед регистрацией: ${page(src.last)}</div>` : ""}
-      ${src.utm ? html`<div class="small">UTM: <span class="kbd">${src.utm}</span></div>` : ""}
-      ${src.cid ? html`<div class="small muted">ClientID Метрики: <span class="kbd">${src.cid}</span></div>` : ""}` : ""}
-    ${ref ? html`<div class="small">Кнопка: <span class="kbd">${ref}</span></div>` : ""}
+/** Тот же разбор, что в уведомлении. Ссылки только на локальные страницы. */
+function srcBlock(lines, src, u) {
+  const paths = new Set([src?.land, src?.last, src?.article?.path, u.src_land, u.src_last]);
+  if (/^site_b_[a-z0-9-]+$/.test(u.ref)) paths.add("/blog/" + u.ref.slice(7) + "/");
+  return html`<div class="stack-sm" style="gap:3px;overflow-wrap:anywhere">
+    ${(lines || ["Источник: нет данных"]).map((line, i) => {
+      const path = [...paths].find((p) => /^\/(?!\/)[\w./%~-]*$/.test(p || "") && line.endsWith(" " + p));
+      if (path) return html`<div class="small">${line.slice(0, -path.length)}<a href="https://helpmedoctor.ru${path}" target="_blank" rel="noopener">${path}</a></div>`;
+      return i ? html`<div class="small">${line}</div>` : html`<b>${line}</b>`;
+    })}
+    ${src?.utm ? html`<div class="small muted">UTM: ${src.utm}</div>` : ""}
+    ${src?.cid ? html`<div class="small muted">ClientID Метрики: ${src.cid}</div>` : ""}
   </div>`;
 }
