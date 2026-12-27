@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Help me, Doctor — практика приёма с виртуальными пациентами</title>
+<link rel="icon" href="/icon.svg">
+<link rel="stylesheet" href="/test12/home.css">
+<script defer src="/test12/home.js"></script>
+</head>
+<body>
+<svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+<symbol id="pulse" viewBox="0 0 32 32"><path d="M2 17h7l4-11 6 20 4-9h7"/></symbol>
+<symbol id="chat" viewBox="0 0 24 24"><path d="M5 18a9 9 0 1 1 6 3H3l2-3Z M8 10h8m-8 4h5"/></symbol>
+<symbol id="scope" viewBox="0 0 24 24"><path d="M6 3H3v5a5 5 0 0 0 10 0V3h-3M8 13v2a6 6 0 0 0 12 0v-3"/><circle cx="20" cy="10" r="2"/></symbol>
+<symbol id="list" viewBox="0 0 24 24"><path d="M8 4H4v18h16V4h-4M8 2h8v4H8zM8 14l3 3 5-6"/></symbol>
+</svg>
+<header><div class="wrap bar">
+<a class="brand" href="#top"><span><svg><use href="#pulse"/></svg></span>Help me, Doctor</a>
+<nav id="links"><a href="#how">Как это работает</a><a href="https://helpmedoctor.ru/specialnosti/">Специальности</a><a href="https://helpmedoctor.ru/#pricing">Тарифы</a><a href="https://helpmedoctor.ru/blog/">Блог</a></nav>
+<a class="signin" href="https://helpmedoctor.ru/app?from=test12_header">Войти <svg><use href="#arrow"/></svg></a>
+<button id="menu" aria-controls="links" aria-expanded="false" aria-label="Меню"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+</div></header>
+<main id="top">
+<section class="wrap hero">
+<div class="copy">
+<div class="eyebrow"><svg><use href="#pulse"/></svg>Тренажёр для будущих врачей</div>
+<h1>Приём ведёте<br><em>вы сами</em></h1>
+<p>Расспросите виртуального пациента, назначьте обследования и поставьте диагноз. После приёма ИИ разберёт ваши решения.</p>
+<div class="actions"><a class="primary" href="https://helpmedoctor.ru/app?from=test12_hero">Начать бесплатно <svg><use href="#arrow"/></svg></a>
+<a class="demo" href="https://helpmedoctor.ru/demo/"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M10 8l6 4-6 4Z" fill="currentColor"/></svg>Пройти демо</a></div>
+<div class="note">Один пациент в день бесплатно <b>·</b> Демо без регистрации</div>
+</div>
+<div class="portrait" role="region" aria-label="Примеры виртуальных пациентов">
+<img id="photo" src="/test12/miron.webp" alt="">
+<div class="label"><i></i> Виртуальный пациент</div>
+<div class="bubble" aria-live="polite">
+<small id="person">Мирон, 47 лет</small>
+<p id="complaint">Доктор, жжёт под ложечкой уже третью неделю. Сил нет.</p>
+<button id="ask">Задать вопрос <svg><use href="#arrow"/></svg></button>
+</div>
+<div class="pager"><button aria-label="Предыдущий пациент" id="prev"><svg><use href="#arrow"/></svg></button><button aria-label="Следующий пациент" id="next"><svg><use href="#arrow"/></svg></button></div>
+</div>
+</section>
+<section id="how"><div class="wrap">
+<div class="heading"><h2>Как проходит приём</h2><span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg>10–15 минут</span></div>
+<div class="steps">
+<article><svg><use href="#chat"/></svg><b>01</b><h3>Соберите анамнез</h3><p>Задавайте вопросы голосом или текстом. Пациент отвечает своими словами.</p></article>
+<article><svg><use href="#scope"/></svg><b>02</b><h3>Поставьте диагноз</h3><p>Выберите обследования, изучите результаты и предложите лечение.</p></article>
+<article><svg><use href="#list"/></svg><b>03</b><h3>Получите разбор</h3><p>Узнайте, что вы заметили, что упустили и какие вопросы стоит задать в следующий раз.</p></article>
+</div>
+</div></section>
+<section class="wrap bottom"><h2>С чего начнёте?</h2><button class="primary" id="practice">Задать первый вопрос <svg><use href="#arrow"/></svg></button></section>
+</main>
+<footer><div class="wrap"><strong>Help me, Doctor</strong><a href="https://helpmedoctor.ru/o-proekte/">О проекте</a><a href="https://helpmedoctor.ru/materialy/">Материалы</a><a href="https://helpmedoctor.ru/privacy/">Конфиденциальность</a></div></footer>
+<dialog aria-labelledby="name">
+<button id="close" aria-label="Закрыть">×</button>
+<small>Учебный диалог</small><h2 id="name"></h2><p id="quote"></p>
+<strong>Что спросите у пациента?</strong>
+<div id="questions"></div><p role="status" id="answer"></p>
+<a class="primary" href="https://helpmedoctor.ru/app?from=test12_dialog">В тренажёр <svg><use href="#arrow"/></svg></a>
+</dialog>
+</body></html>
