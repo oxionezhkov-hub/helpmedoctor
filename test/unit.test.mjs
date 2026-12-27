@@ -642,7 +642,7 @@ test("лента ВК: вопрос, ссылка в тренажёр и хеш�
   assert.doesNotMatch(q.html, /как думаешь/);
 });
 
-test("очередь блога выпускает до десяти материалов и повторяет тот же выпуск после сбоя", async () => {
+test("очередь блога выпускает до двух материалов в день и повторяет тот же выпуск после сбоя", async () => {
   const fs = await import("node:fs");
   const os = await import("node:os");
   const path = await import("node:path");
@@ -678,9 +678,14 @@ test("очередь блога выпускает до десяти матер�
   try {
     assert.equal(moscowDay(new Date("2026-11-24T21:00:00Z")), "2026-11-25");
     assert.ok(!publishedArticles(ARTICLES).some((a) => INITIAL_QUEUE.includes(a.slug)));
+    for (const [i, day] of ["2026-11-22", "2026-11-23", "2026-11-24"].entries()) {
+      assert.ok(prepareRelease(state, queue, ARTICLES, day));
+      assert.deepEqual(readState(state).articles.map((a) => a.slug), INITIAL_QUEUE.slice(0, 2 * (i + 1)));
+      markPublished(state, day);
+      assert.equal(prepareRelease(state, queue, ARTICLES, day), false);
+    }
     assert.ok(prepareRelease(state, queue, ARTICLES, "2026-11-25"));
-    const first = [...INITIAL_QUEUE, ...queued.slice(0, 4)];
-    assert.equal(first.length, 10);
+    const first = [...INITIAL_QUEUE, ...queued.slice(0, 2)];
     assert.deepEqual(readState(state).articles.map((a) => a.slug), first);
     fs.writeFileSync(path.join(candidate, "article.json"), "{}");
     assert.ok(prepareRelease(state, queue, ARTICLES, "2026-11-26"), "повтор использует сохранённые снимки");
@@ -688,6 +693,9 @@ test("очередь блога выпускает до десяти матер�
     markPublished(state, "2026-11-26");
     assert.equal(prepareRelease(state, queue, ARTICLES, "2026-11-26"), false);
     assert.ok(prepareRelease(state, queue, ARTICLES, "2026-11-27"));
+    assert.deepEqual(readState(state).articles.map((a) => a.slug), [...INITIAL_QUEUE, ...queued.slice(0, 4)]);
+    markPublished(state, "2026-11-27");
+    assert.ok(prepareRelease(state, queue, ARTICLES, "2026-11-28"));
     assert.deepEqual(readState(state).articles.map((a) => a.slug), [...INITIAL_QUEUE, ...queued]);
     const external = publishedArticles(ARTICLES, state).find((a) => a.slug === slug);
     assert.equal(external.date, "2026-11-25");
