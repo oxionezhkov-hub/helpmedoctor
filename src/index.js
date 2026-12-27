@@ -74,9 +74,9 @@ export default {
       }
       const canonicalHost = isCanonicalHost(request);
       if (path === "/robots.txt") return robotsTxt(canonicalHost);
-      // Прототип голосового приёма — не для поиска. Отдаём и без слэша: редирект за прокси увёл бы на *.workers.dev
-      if (path === "/test362861" || path === "/test362861/") {
-        const page = await env.ASSETS.fetch(new Request(`${url.origin}/test362861/`, request));
+      // Прототипы — не для поиска. Отдаём и без слэша: редирект за прокси увёл бы на *.workers.dev
+      if (["/test362861", "/test362861/", "/test12", "/test12/"].includes(path)) {
+        const page = await env.ASSETS.fetch(new Request(new URL(path.endsWith("/") ? path : path + "/", url), request));
         const out = new Response(page.body, page);
         out.headers.set("X-Robots-Tag", "noindex, nofollow");
         return out;
