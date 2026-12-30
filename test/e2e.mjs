@@ -425,6 +425,30 @@ const aq = async (op, args = {}, tok = admTok) => {
 };
 assert.equal((await adm(admTok, "POST", "/q", { op: "set_setting", args: { k: "x", v: 1 } })).status, 400, "внутренние операции закрыты");
 const meAdm = (await adm(admTok, "GET", "/me")).data;
+{
+  const to = "test+admin@example.com";
+  const body = { to, template: "s3", requestId: crypto.randomUUID() };
+  const calls = () => tgCalls().filter(c => c.method === "resend" && c.to.includes(to));
+  for (const token of [null, webToken]) {
+    assert.equal((await adm(token, "POST", "/email/send", body)).status, 401);
+  }
+  const preview = await adm(admTok, "POST", "/email/preview", body);
+  assert.equal(preview.status, 200);
+  assert.match(preview.data.html, /Три дня без приёма/);
+  assert.equal((await adm(admTok, "POST", "/email/send", { ...body, to: [to] })).status, 400);
+  assert.equal(calls().length, 0);
+  const sentMail = await adm(admTok, "POST", "/email/send", body);
+  assert.equal(sentMail.status, 200);
+  assert.match(sentMail.data.id, /^em_/);
+  assert.equal(calls().length, 1);
+  assert.equal(calls()[0].html, preview.data.html);
+  assert.deepEqual(calls()[0].to, [to]);
+  for (const method of ["GET", "POST"]) {
+    const off = await fetch(BASE + "/api/email/off?test=1&one=1", { method });
+    assert.match(await off.text(), /Подписки не изменены/);
+  }
+  step("админка: тестовое письмо без аккаунта и с безопасной отпиской");
+}
 
 // Документы: импорт .md (название из «# …»), быстрая идея в «## Идеи», защита от одновременной правки, удаление
 {

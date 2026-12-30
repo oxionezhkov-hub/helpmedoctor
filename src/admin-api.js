@@ -10,6 +10,7 @@ import { declDays, esc, json, toTelegramHtml, userError } from "./lib/util.js";
 import { fetchPayment, isPaidStatus } from "./lib/tochka.js";
 import { tg, stripHtml } from "./lib/telegram.js";
 import { hubStub, userStub } from "./bot/handlers.js";
+import { adminEmail } from "./lib/admin-email.js";
 import { buildKeyboard } from "./do/hub.js";
 
 // Только чтение: эти операции доступны и по ключу выгрузки ADMIN_EXPORT_KEY — так Claude видит данные приложения
@@ -121,6 +122,11 @@ export async function adminApi(request, env, url, ctx) {
       // Первый вход после обновления — достраиваем историю из профилей пользователей
       ctx?.waitUntil?.(hub.startBackfill());
       return json({ token: await createSession(env, admin, { scope: "admin", ttl: ADMIN_SESSION_TTL_MS }), me: adminMe(env, admin), admins: adminIds(env).map((id) => ({ id, name: ADMIN_NAMES[id] || id })), bot_username: env.BOT_USERNAME, public_url: env.PUBLIC_URL, cf_configured: !!(env.CF_ANALYTICS_TOKEN && env.CF_ACCOUNT_ID) });
+    }
+
+    if (path === "/email/options" && method === "GET") return adminEmail(env, hub, admin, "options");
+    if ((path === "/email/preview" || path === "/email/send") && method === "POST") {
+      return await adminEmail(env, hub, admin, path.slice("/email/".length), await readJson(request));
     }
 
     // Универсальные операции HubDO

@@ -1,3 +1,4 @@
+import { viewEmail } from "./views-email.js";
 // Подписки и платежи, сообщения и рассылки, отзывы и анкеты, задачи, настройки
 import {
   S, $, $$, api, q, html, str, raw, ic, fmt, fNum, fRub, fDT, fDate, fAgo, fTime, plural, toast, table, sortRows, downloadCsv, avatar, subBadge,
@@ -313,13 +314,14 @@ function pickUser(onPick) {
 // Сообщения: входящие, рассылки, новая рассылка, шаблоны, тексты бота
 // =====================================================
 export async function viewMessages(el, ctx) {
-  const tab = ["inbox", "broadcasts", "new", "templates", "texts"].includes(S.route.q.tab) ? S.route.q.tab : "inbox";
+  const tab = ["inbox", "email", "broadcasts", "new", "templates", "texts"].includes(S.route.q.tab) ? S.route.q.tab : "inbox";
   const counts = await q("counts").catch(() => ({}));
-  const head = tabsBar("/messages", [["inbox", "Входящие", counts.unanswered], ["broadcasts", "Рассылки"], ["new", "Новая рассылка"], ["templates", "Шаблоны"], ["texts", "Тексты бота"]], tab);
+  const head = tabsBar("/messages", [["inbox", "Входящие", counts.unanswered], ["email", "Письмо"], ["broadcasts", "Рассылки"], ["new", "Новая рассылка"], ["templates", "Шаблоны"], ["texts", "Тексты бота"]], tab);
   await MSG[tab](el, ctx, head);
 }
 
 const MSG = {
+  email: viewEmail,
   async inbox(el, ctx, head) {
     const d = await q("inbox");
     if (!ctx.isCurrent()) return;
@@ -874,7 +876,7 @@ function taskModal(t, onDone = () => {}) {
 export async function viewSettings(el, ctx) {
   const [n, log, bf] = await Promise.all([q("notify_get"), q("audit_log", { limit: 200 }), q("backfill_status")]);
   if (!ctx.isCurrent()) return;
-  const ACT = { login: "Вход в админку", grant: "Выдал подписку", cancel: "Отменил подписку", set_until: "Изменил дату подписки", extra: "Доп. пациенты", block: "Заблокировал", unblock: "Разблокировал", reset_streak: "Сбросил стрик", message: "Написал пользователю", broadcast_create: "Создал рассылку", broadcast_stop: "Остановил рассылку", template_save: "Сохранил шаблон", template_delete: "Удалил шаблон", texts_save: "Изменил тексты бота", feedback_status: "Статус отзыва", note_add: "Добавил заметку", note_delete: "Удалил заметку", task_create: "Создал задачу", task_delete: "Удалил задачу", payment_status: "Статус платежа", payment_check: "Проверил платёж", notify_save: "Настроил уведомления", bulk_grant: "Выдал подписку списку" };
+  const ACT = { admin_email: "Отправка письма", login: "Вход в админку", grant: "Выдал подписку", cancel: "Отменил подписку", set_until: "Изменил дату подписки", extra: "Доп. пациенты", block: "Заблокировал", unblock: "Разблокировал", reset_streak: "Сбросил стрик", message: "Написал пользователю", broadcast_create: "Создал рассылку", broadcast_stop: "Остановил рассылку", template_save: "Сохранил шаблон", template_delete: "Удалил шаблон", texts_save: "Изменил тексты бота", feedback_status: "Статус отзыва", note_add: "Добавил заметку", note_delete: "Удалил заметку", task_create: "Создал задачу", task_delete: "Удалил задачу", payment_status: "Статус платежа", payment_check: "Проверил платёж", notify_save: "Настроил уведомления", bulk_grant: "Выдал подписку списку" };
   el.innerHTML = str(html`<div class="grid c2">
     <div class="card"><div class="card-head"><h2>Администраторы</h2></div>
       <div class="stack-sm">${S.admins.map((a) => html`<div class="row">${avatar(a.name, a.id)}<div class="grow"><b>${a.name}</b><div class="tiny muted">Telegram ID ${a.id}</div></div>${a.id === S.me.id ? html`<span class="badge accent">это вы</span>` : ""}</div>`)}</div>

@@ -19,6 +19,7 @@ import { attributionLines, cleanAttribution } from "../lib/attribution.js";
 import { clampStr, daysBetween, declDays, esc, toTelegramHtml, fixMedTerms, isRefusal, meaningfulItems, mskDate, pick, stripForeignDeep, UserError, userError } from "../lib/util.js";
 import { appBtn, tg } from "../lib/telegram.js";
 import { sendPush, validSubscription, vapidKeys } from "../lib/webpush.js";
+import { activationMail, studentMail, studentNotice, subscriptionMail, winbackMessage } from "../lib/email-templates.js";
 import { emailHtml, sendEmail, sendEmailResult } from "../lib/email.js";
 import { signData } from "../lib/auth.js";
 import { emailBucket } from "../lib/email-funnel.js";
@@ -1450,14 +1451,9 @@ export class UserDO extends DurableObject {
     const until = prof.sub_until === -1 ? "навсегда" : fmtDay(prof.sub_until);
     const renewNote = prof.autopay?.status === "active" && recurring
       ? `\n\nДальше — автопродление: ${fmtRub(prof.autopay.price)} ₽ в месяц, первое списание ${fmtDay(prof.autopay.next_at)}. Отключить можно в профиле → «Подписка».` : "";
-    await this.emailUser(planKey === TRIAL.key ? "Премиум на 7 дней включён" : "Подписка активирована", {
-      title: planKey === TRIAL.key ? "Премиум на 7 дней включён 🎉" : "Подписка активирована",
-      paragraphs: [
-        `Тариф: ${productLabel(planKey)}. Доступ ${prof.sub_until === -1 ? "навсегда" : `до ${until}`}.`,
-        ...(prof.autopay?.status === "active" && recurring ? [`Дальше — автопродление: ${fmtRub(prof.autopay.price)} ₽ в месяц, первое списание ${fmtDay(prof.autopay.next_at)}. Отключить можно в профиле → «Подписка».`] : []),
-      ],
-      button: { text: "Принять пациента", url: this.appLink("/") }, hero: "ok", site: this.siteUrl(),
-    });
+    const renewal = prof.autopay?.status === "active" && recurring
+      ? { price: fmtRub(prof.autopay.price), when: fmtDay(prof.autopay.next_at) } : null;
+    await this.emailUser(activationMail(planKey, prof.sub_until === -1 ? until : `до ${until}`, renewal, this.appLink("/"), this.siteUrl()));
     await bot.send(prof.uid, planKey === TRIAL.key
       ? `🎉 <b>Премиум на 7 дней включён!</b>\n\nБезлимит пациентов, полный разбор эксперта, тесты по ошибкам и «Очень сложные» случаи — до ${until}.${renewNote}`
       : `✅ <b>Подписка активирована!</b>\n\nТариф: ${productLabel(planKey)}\nДоступ: ${until}${renewNote}\n\nТеперь можно принимать сколько угодно пациентов.`,
@@ -1551,9 +1547,7 @@ export class UserDO extends DurableObject {
     // Оплатил студенческий до проверки, а билет не подтвердили: оплаченный месяц остаётся, автопродление по студенческой цене выключаем
     const paidAhead = !ok && prof.autopay?.status === "active" && prof.autopay.plan === "student";
     // Окно в приложении: покажется сразу, а если приложение закрыто — при следующем открытии
-    prof.notice = ok
-      ? { id: `student-${Date.now()}`, kind: "ok", title: "Студенческий подтверждён 🎓", text: `Вам доступен студенческий премиум — ${price} ₽ в месяц.`, button: { text: "Оформить", go: "/plans" } }
-      : { id: `student-${Date.now()}`, kind: "warn", title: "Студенческий не подтвердили", text: `По фото не получилось проверить билет.${paidAhead ? " Оплаченный месяц остаётся, а автопродление по студенческой цене мы выключили." : ""} Загрузите другое фото — чтобы были видны ФИО, вуз и срок действия.`, button: { text: "Загрузить снова", go: "/plans" } };
+    prof.notice = { id: `student-${Date.now()}`, ...studentNotice(ok, price, paidAhead) };
     await this.ctx.storage.put(PROFILE, prof);
     if (paidAhead) {
       await this.hub().autopayCancel(prof.uid, "student_declined").catch((e) => console.error("student autopay", e));
@@ -1561,9 +1555,7 @@ export class UserDO extends DurableObject {
     }
     this.broadcast("profile", { notice: prof.notice });
     await this.track(ok ? "student_ok" : "student_no", { admin }, { source: "admin" });
-    await this.emailUser(ok ? "Студенческий подтверждён — премиум за 100 ₽ в месяц" : "Студенческий не подтвердили", {
-      title: prof.notice.title, paragraphs: [prof.notice.text], button: { text: prof.notice.button.text, url: this.appLink("/plans") }, hero: ok ? "ok" : "", site: this.siteUrl(),
-    });
+    await this.emailUser(studentMail(prof.notice, this.appLink("/plans"), this.siteUrl()));
     const text = ok
       ? `🎓 <b>Статус студента подтверждён!</b>\n\nВам доступен студенческий премиум — ${price} ₽ в месяц. Оформить можно в «Тарифах».`
       : `🎓 Не получилось подтвердить студенческий по фото.${paidAhead ? " Оплаченный месяц остаётся, автопродление по студенческой цене выключили." : ""} Попробуйте загрузить другое фото — чтобы были видны ФИО, вуз и срок действия.`;
@@ -1595,7 +1587,8 @@ export class UserDO extends DurableObject {
   }
 
   /** Письмо на почту из Google / Яндекс ID (если пользователь входил через них). Сбой письма ничего не ломает */
-  async emailUser(subject, body, kind = "service") {
+  async emailUser(body, kind = "service") {
+    const { subject } = body;
     try {
       const prof = await this.profile();
       const emails = await this.hub().userEmails(prof.uid);
@@ -1621,10 +1614,7 @@ export class UserDO extends DurableObject {
     await this.track(wasTrial ? "trial_converted" : "renewed", { plan, op }, { val: Number(amount), source: "system" });
     await this.referralAccrue(op, amount, plan);
     await tg(this.env, { kind: "system" }).send(prof.uid, `💳 <b>Подписка продлена</b>: списано ${fmtRub(amount)} ₽, доступ до ${fmtDay(until)}.\nОтключить автопродление можно в профиле → «Подписка».`);
-    await this.emailUser("Подписка продлена", {
-      title: "Подписка продлена", paragraphs: [`Списано ${fmtRub(amount)} ₽, премиум действует до ${fmtDay(until)}.`, "Отключить автопродление можно в профиле → «Подписка»."],
-      button: { text: "Управлять подпиской", url: this.appLink("/plans") },
-    });
+    await this.emailUser(subscriptionMail("renewed", this.appLink("/plans"), fmtDay(until), fmtRub(amount)));
     return publicProfile(prof);
   }
 
@@ -1638,10 +1628,7 @@ export class UserDO extends DurableObject {
     await this.track("autopay_off", { reason }, { source: reason === "failed" ? "system" : undefined });
     if (reason === "failed") {
       await tg(this.env, { kind: "system" }).send(prof.uid, "⚠️ <b>Автопродление отключено</b>: банк трижды отклонил списание. Премиум действует до конца оплаченного срока, продлить можно вручную в «Тарифах».");
-      await this.emailUser("Автопродление отключено", {
-        title: "Автопродление отключено", paragraphs: ["Банк трижды отклонил списание за подписку. Премиум действует до конца оплаченного срока, продлить можно вручную в «Тарифах»."],
-        button: { text: "Открыть тарифы", url: this.appLink("/plans") },
-      });
+      await this.emailUser(subscriptionMail("failed", this.appLink("/plans")));
     }
     return publicProfile(prof);
   }
@@ -2053,10 +2040,7 @@ export class UserDO extends DurableObject {
       pending = { id, uid: prof.uid, stage, segment, variant, assignedAt: now, since: prof.last_active, days, attempt: 0 };
       if (variant !== "control") {
         pending.message = {
-          to, subject: mail.subject,
-          html: emailHtml({ ...mail, button, unsub, site }),
-          text: [mail.title, ...mail.paragraphs, `${button.text}: ${button.url}`, `Не присылать напоминания: ${unsub}`].join("\n\n"),
-          headers: { "List-Unsubscribe": `<${unsub}&one=1>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" },
+          to, ...winbackMessage(mail, site, button, unsub),
           idempotencyKey: `winback/${id}`,
         };
       }
