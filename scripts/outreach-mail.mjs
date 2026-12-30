@@ -418,9 +418,30 @@ for (const [i, p] of plan.entries()) {
   }
   if (i < plan.length - 1) await sleep(rnd(cfg.delay_sec));
 }
+// One finite campaign after the original creator queue has drained.
+if (CREATORS && !DRY && !TEST_TO && process.env.GITHUB_ACTIONS === "true" && !fresh.length && cap) {
+  const { runReminders, inWindow } = await import("./creator-reminders.mjs");
+  if (inWindow(today)) {
+    const user = process.env.SMTP_USER;
+    const { ImapFlow } = dep("imapflow");
+    const client = new ImapFlow({ ...cfg.imap, secure: true, auth: { user, pass: process.env.SMTP_PASS }, logger: false });
+    try {
+      sent += await runReminders({
+        cfg, user, client, parse: dep("mailparser").simpleParser, transport, recipients: creatorRecipients,
+        contacts: state.contacts, cap, today: mskDate, wait: () => sleep(rnd(cfg.delay_sec)),
+        persist() {
+          saveState();
+          execFileSync("bash", ["scripts/save-outreach-state.sh", path.dirname(STATE_FILE)], { stdio: "inherit" });
+        },
+      });
+    } catch {
+      throw new Error("Проверка или отправка напоминаний прервана. Сверьте попытки с отправленными в Gmail.");
+    }
+  }
+}
 saveState();
 writeStatusCsv();
-const text = CREATORS ? `Рассылка блогерам: отправлено за запуск ${sent}, осталось ${creatorQueue().length}` : summary([`Сегодня: ${sent} писем`, ...news]);
+const text = CREATORS ? `Рассылка блогерам: отправлено за запуск ${sent}, осталось первичных писем ${creatorQueue().length}` : summary([`Сегодня: ${sent} писем`, ...news]);
 log("\n" + text);
 if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, text.replace(/\n/g, "  \n") + "\n");
 if (!DRY && !TEST_TO) {
