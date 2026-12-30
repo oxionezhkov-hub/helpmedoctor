@@ -942,3 +942,20 @@ test("Админка: каталог тестовых писем, только �
   globalThis.fetch.mock.mockImplementation(async () => new Response("", { status: 429 }));
   assert.equal((await call("send", body)).status, 502);
 });
+
+test("Дневные напоминания ограничены периодом, ящиком и полной проверкой Gmail", async () => {
+  const { inWindow, candidates, scan } = await import("../scripts/creator-reminders.mjs");
+  for (const day of ["2026-12-30", "2027-01-08", "2027-01-16", "2027-02-01"]) assert.equal(inWindow(day), false);
+  for (const day of ["2027-01-11", "2027-01-29"]) assert.equal(inWindow(day), true);
+  assert.throws(() => candidates({ user: "wrong@example.org" }), /Ящик/);
+  await assert.rejects(scan({ list: async () => [] }), /папка/);
+  let released = false;
+  const client = {
+    list: async () => [{ specialUse: "\\All", path: "all" }],
+    getMailboxLock: async () => ({ release() { released = true; } }),
+    search: async () => [1,2],
+    async *fetch() {},
+  };
+  await assert.rejects(scan(client), /Не все/);
+  assert.ok(released);
+});
