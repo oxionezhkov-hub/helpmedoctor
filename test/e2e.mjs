@@ -764,6 +764,16 @@ async function oauthLogin(provider, code) {
 }
 
 assert.deepEqual((await api(null, "GET", "/config")).data.providers, ["google", "yandex"]);
+{
+  const quiz = (await api(null, "GET", "/config?onboarding=1")).data;
+  assert.ok(quiz.levels.length && quiz.difficulties.length && quiz.specializations["Терапевт"].length);
+  const patch = { first_only: true, onboarding_done: true, profession: "Терапевт" };
+  assert.equal((await api(null, "PATCH", "/profile", patch)).status, 401);
+  const student = await oauthLogin("google", "test:quiz:quiz@example.com:Студент");
+  assert.equal((await api(student, "PATCH", "/profile", patch)).data.profile.profession, "Терапевт");
+  assert.equal((await api(student, "PATCH", "/profile", { ...patch, profession: "Хирург" })).data.profile, null);
+  assert.equal((await api(student, "GET", "/me")).data.profile.profession, "Терапевт");
+}
 assert.equal((await oauth("google", { cookie: false })).searchParams.get("auth_error"), "state", "без cookie — отказ (CSRF)");
 const g1 = await oauthLogin("google", "test:g-anna:anna@example.com:Анна");
 let gme = (await api(g1, "GET", "/me")).data;

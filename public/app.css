@@ -858,3 +858,24 @@ details.card.promo-box summary::after { margin-left: auto; }
 .peak-ask { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 14px; background: var(--surface-2); }
 .confetti { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 200; }
 @media (prefers-reduced-motion: reduce) { .eval-seal, .seal-pull .i, .eval-reveal, .eval-reveal .stars .star { animation: none; } }
+
+/* Первый запуск в браузере */
+.login { grid-template-columns: minmax(0, 1fr); }
+.login.guest-quiz .onb { text-align: left; }
+.login .welcome { gap: 16px; padding: 20px; }
+.welcome-brand { display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 750; }
+.welcome-brand .i { color: var(--accent); }
+.welcome-scene { display: flex; position: relative; border-radius: 16px; overflow: hidden; background: #e2d7ea; }
+.welcome-scene img { width: 100%; height: clamp(128px, 22dvh, 196px); object-fit: cover; object-position: 50% 32%; }
+.welcome-scene span { position: absolute; bottom: 12px; left: 12px; background: #fffdf8; color: #191c1b; font-size: 13px; font-weight: 600; padding: 9px 12px; border-radius: 14px 14px 14px 3px; }
+.welcome h1 { font-size: clamp(21px, 6vw, 26px); line-height: 1.2; text-wrap: balance; }
+.welcome-note { display: flex; align-items: center; gap: 10px; border-radius: 14px; background: var(--accent-soft); padding: 12px; text-align: left; font-size: 14px; overflow-wrap: anywhere; }
+.welcome-note .i { flex: none; color: var(--accent); }
+body:has(.login) .cookie { position: static; margin: 0 auto; width: calc(100% - 32px); }
+body:has(.cookie) .app:has(.login) { min-height: auto; }
+body:has(.cookie) .login { min-height: calc(100dvh - 124px); }
+@media (max-width: 480px) {
+  .login { padding: 14px 12px; }
+  .login .welcome { padding: 16px; gap: 12px; }
+  .welcome p { font-size: 15px; }
+}

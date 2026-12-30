@@ -325,8 +325,10 @@ export class UserDO extends DurableObject {
   // Профиль
   // ---------------------------------------------------
 
-  async updateProfile(patch) {
+  async updateProfile(patch, firstOnly = false) {
     const prof = await this.profile();
+    // Вторая вкладка или бот могли завершить анкету, пока пользователь входил.
+    if (firstOnly && prof.onboarding_done) return null;
     if (patch.name !== undefined) prof.name = clampStr(patch.name, 40) || prof.name;
     if (patch.level && DOCTOR_LEVELS.some((l) => l.key === patch.level)) prof.level = patch.level;
     if (patch.profession !== undefined) {

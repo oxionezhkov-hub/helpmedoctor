@@ -113,7 +113,27 @@ await desk.goto(`${BASE}/app#/consult/${pid}`); await desk.waitForSelector(".mes
 const ctx = await browser.newContext({ viewport: phone, deviceScaleFactor: 2 });
 const lp = await ctx.newPage();
 lp.on("pageerror", (e) => errors.push(`login: ${e.message}`));
-await lp.goto(`${BASE}/app`); await lp.waitForSelector("#login-btn[href]"); await shot(lp, "15-login");
+const guestCalls = [];
+lp.on("request", r => guestCalls.push(new URL(r.url()).pathname));
+await lp.goto(`${BASE}/app`);
+await lp.waitForSelector("#start-quiz");
+await shot(lp, "15-welcome");
+await lp.click("#start-quiz");
+await lp.click('[data-onb-level="студент"]');
+await lp.selectOption("#onb-prof", "Педиатр");
+await lp.click('[data-onb-spec="неонатология"]');
+await lp.click("#onb-next");
+if (guestCalls.some(path => /^\/api\/(auth|profile|patients)/.test(path))) errors.push("Запрос входа до конца анкеты");
+await lp.click("#onb-finish");
+await lp.reload();
+await lp.waitForSelector("#login-btn[href]");
+if (!(await lp.innerText(".welcome-note")).includes("неонатология")) errors.push("Ответы потеряны");
+await shot(lp, "15-login");
+await lp.click("#login-back");
+for (let step = 4; step > 1; step--) await lp.click("#onb-back");
+await lp.click("#onb-skip");
+await lp.click("#existing-login");
+await lp.waitForSelector("#login-btn[href]");
 
 // Запуск из Telegram: заглушка WebApp + hash tgWebAppData
 const tctx = await browser.newContext({ viewport: phone, deviceScaleFactor: 2, hasTouch: true });

@@ -3,7 +3,7 @@
 // Telegram-бот + веб-приложение (/app) на общих данных (Durable Objects)
 // =====================================================
 import { vapidKeys } from "./lib/webpush.js";
-import { PACKS, PLANS, TRIAL, adminIds, productLabel } from "./config.js";
+import { SPECIALIZATIONS, DOCTOR_LEVELS, DIFFICULTIES, PACKS, PLANS, TRIAL, adminIds, productLabel } from "./config.js";
 import { bearer, createSession, loginLinks, newLoginCode, randomToken, readSignedData, signData, verifyInitData, verifySession } from "./lib/auth.js";
 import { authorizeUrl, enabledProviders, fetchIdentity, isTelegramUid, newWebUid, PROVIDERS, redirectUri } from "./lib/oauth.js";
 import { arrayBufferToBase64, esc, json, userError } from "./lib/util.js";
@@ -264,7 +264,9 @@ async function api(request, env, url) {
     return oneClick ? new Response(null, { status: 204 }) : page("Готово. Напоминания отключены. Письма об оплате и подписке продолжат приходить.");
   }
   if (path === "/config" && method === "GET") {
-    return json({ bot_username: env.BOT_USERNAME, providers: enabledProviders(env) });
+    return json({ bot_username: env.BOT_USERNAME, providers: enabledProviders(env),
+      ...(url.searchParams.has("onboarding") ? { levels: DOCTOR_LEVELS, specializations: SPECIALIZATIONS, difficulties: DIFFICULTIES } : {}),
+    });
   }
   // Живые цифры для сайта (без личных данных), кэш 10 минут
   if (path === "/public-stats" && method === "GET") {
@@ -325,7 +327,8 @@ async function api(request, env, url) {
       return json({ ...snap, bot_username: env.BOT_USERNAME });
     }
     if (path === "/profile" && method === "PATCH") {
-      return json({ profile: await user.updateProfile(await readJson(request)) });
+      const { first_only, ...patch } = await readJson(request);
+      return json({ profile: await user.updateProfile(patch, first_only === true) });
     }
     // --- Промокод из «Тарифов» или по ссылке ?promo= ---
     if (path === "/promo" && method === "POST") {

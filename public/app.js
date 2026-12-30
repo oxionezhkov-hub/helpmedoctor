@@ -520,13 +520,17 @@ async function boot() {
       sessionStore("hmd_oauth_cn", "");
     }
     S.token = store(TOKEN_KEY);
-    if (!S.token) return renderLogin();
+    if (!S.token) {
+      if (restoreQuiz()) return onb.ready ? renderLogin() : startQuiz();
+      return S.authNotice || handoff ? renderLogin() : welcome();
+    }
   }
 
   try {
     await loadMe();
+    if (!IN_TG && restoreQuiz()) await applyQuiz();
   } catch (e) {
-    if (e.code === "auth") return renderLogin();
+    if (e.code === "auth") return;
     return renderFatal(e.message);
   }
   connectWs();
@@ -626,6 +630,8 @@ function applyTgViewport() {
 }
 
 function logout(reload = true) {
+  clearQuiz();
+  window.removeEventListener("hashchange", route);
   S.token = null;
   store(TOKEN_KEY, null);
   try { S.ws?.close(); } catch {}
@@ -646,31 +652,124 @@ function renderFatal(text) {
     <button class="btn block" onclick="location.reload()">Обновить</button></div></div>`[RAW];
 }
 
-let loginPoll = null;
-async function renderLogin() {
+// До входа держим ответы только в этой вкладке, отдельно от профиля.
+const QUIZ_KEY = "hmd_quiz_v1";
+let guestConfig = null;
+let loginPoll = null, loginVersion = 0;
+function stopLogin() {
+  loginVersion++;
   clearInterval(loginPoll);
+}
+function clearQuiz() {
+  onb = guestConfig = null;
+  sessionStore(QUIZ_KEY, "");
+}
+function rememberQuiz() {
+  sessionStore(QUIZ_KEY, JSON.stringify({ ...onb, specs: [...onb.specs], at: Date.now() }));
+}
+function restoreQuiz() {
+  try {
+    const saved = JSON.parse(sessionStore(QUIZ_KEY));
+    if (saved && Date.now() - saved.at < 3600000 && saved.step >= 1 && saved.step <= ONB_STEPS &&
+        Array.isArray(saved.specs) && Array.isArray(saved.options)) {
+      onb = { ...saved, specs: new Set(saved.specs) };
+      return true;
+    }
+  } catch {}
+  clearQuiz();
+  return false;
+}
+function welcome() {
+  stopLogin();
+  clearQuiz();
+  root.dataset.view = "";
+  goal("welcome_view");
+  root.innerHTML = html`<main class="login"><section class="card stack welcome">
+    <div class="welcome-brand">${ic("heart")} Help me, Doctor</div>
+    <div class="welcome-scene"><img src="/test12/anna.webp" alt=""><span>Доктор, с чего начнём?</span></div>
+    <h1>Проведите приём виртуального пациента</h1>
+    <p class="muted">Задавайте вопросы, назначайте обследования и ставьте диагноз. В конце получите разбор своих решений.</p>
+    <div class="welcome-note">${ic("steth")}<span>Ответьте на 4 вопроса, и мы подберём случай по вашей специальности и уровню.</span></div>
+    <div class="stack-sm">
+      <button class="btn lg block" id="start-quiz">Начать сейчас</button>
+      <button class="btn ghost block" id="existing-login">У меня уже есть аккаунт</button>
+    </div>
+  </section></main>`[RAW];
+  $("#start-quiz").onclick = () => { goal("quiz_start"); startQuiz(); };
+  $("#existing-login").onclick = () => { clearQuiz(); renderLogin(); };
+}
+async function startQuiz() {
+  stopLogin();
+  const version = loginVersion;
+  if ($("#start-quiz")) btnBusy($("#start-quiz"));
+  try {
+    const cfg = guestConfig || await api("GET", "/config?onboarding=1");
+    if (version !== loginVersion) return;
+    if (!cfg.levels || !cfg.specializations || !cfg.difficulties) throw new Error("Не удалось загрузить анкету");
+    guestConfig = cfg;
+    onbState().ready = false;
+    drawQuiz();
+  } catch (e) {
+    if (version === loginVersion) { welcome(); toast(e.message, "error"); }
+  }
+}
+function drawQuiz() {
+  rememberQuiz();
+  root.innerHTML = html`<main class="login guest-quiz">${onboardingCard()}</main>`[RAW];
+  bindOnboarding();
+}
+async function applyQuiz() {
+  if (!onb?.ready || S.me.profile.onboarding_done || S.me.patients.length || S.me.profile.generating_patient) {
+    clearQuiz();
+    return;
+  }
+  try {
+    const answers = quizAnswers(onb);
+    const { profile } = await api("PATCH", "/profile", { ...answers, first_only: true });
+    clearQuiz();
+    if (!profile) return await loadMe();
+    S.me.profile = profile;
+    await firstPatient(answers.level);
+  } catch (e) {
+    if (e.code === "auth") throw e;
+    // Анкета остаётся заполненной, можно повторить сохранение на главной.
+    guestConfig = null;
+    toast(e.message, "error");
+  }
+}
+
+async function renderLogin() {
+  stopLogin();
+  const version = loginVersion;
+  const signup = !!onb?.ready;
+  root.innerHTML = html`<div class="boot"><span class="spin"></span></div>`[RAW];
   root.dataset.view = "";
   goal("login_view");
   // Способы входа и код для бота запрашиваем вместе — экран рисуется один раз, без прыжков
   const [cfg, lr] = await Promise.all([
-    api("GET", "/config").catch(() => ({ providers: [] })),
+    guestConfig || api("GET", "/config").catch(() => ({ providers: [] })),
     api("POST", "/auth/login", { from: sessionStore("hmd_from") || "", attribution: registrationSource() }).catch((e) => ({ error: e.message })),
   ]);
+  if (version !== loginVersion) return;
   const providers = ["yandex", "google"].filter((p) => (cfg.providers || []).includes(p));
   // Порядок: Telegram (прогресс общий с ботом), затем Яндекс ID и Google
   root.innerHTML = html`<div class="login"><div class="card stack">
     <div class="logo">${ic("heart")}</div>
-    <h1>Help me, Doctor</h1>
-    <p class="muted">Войдите, чтобы принять первого пациента. Дальше — четыре вопроса о вас, около минуты.</p>
+    <h1>${signup ? "Анкета готова" : "Вход в Help me, Doctor"}</h1>
+    ${signup ? html`<div class="welcome-note">${ic("steth")}<span>${onb.custom || onb.profession} · ${onb.difficultyLabel} сложность<br>${[...onb.specs].join(", ") || "Все разделы"}</span></div>` : ""}
+    <p class="muted">${signup ? "Выберите способ регистрации, чтобы сохранить ответы и получить первого пациента." : "Выберите способ, которым вы входили раньше."}</p>
     <div class="stack-sm">
       <a class="btn lg block oauth-btn" id="login-btn" href="${lr.tg || lr.url || "#"}">${brand("telegram")}<span>Войти через Telegram</span></a>
       ${providers.map((p) => html`<button class="btn lg block oauth-btn" data-oauth="${p}" type="button">${brand(p)}<span>Войти через ${PROVIDER_LABEL[p]}</span></button>`)}
     </div>
     <p class="tiny muted" id="login-hint" hidden></p>
+    <button class="btn ghost block" id="login-back">${signup ? "Изменить ответы" : "Назад"}</button>
   </div></div>`[RAW];
   if (S.authNotice) toast(S.authNotice, S.authNoticeKind), (S.authNotice = null);
   root.querySelectorAll("[data-oauth]").forEach((b) => (b.onclick = () => oauthStart(b.dataset.oauth, "login", b)));
+  $("#login-back").onclick = signup ? () => startQuiz() : welcome;
   if (lr.error) {
+    $("#login-btn").hidden = true;
     $("#login-hint").textContent = lr.error;
     $("#login-hint").hidden = false;
     return;
@@ -691,12 +790,20 @@ async function renderLogin() {
     if (Date.now() - started > 9 * 60 * 1000) return renderLogin(); // код скоро истечёт — берём новый
     try {
       const r = await api("GET", `/auth/poll?code=${encodeURIComponent(code)}`);
+      if (version !== loginVersion) return;
       if (r.status === "ok") {
-        clearInterval(loginPoll);
+        stopLogin();
+        root.innerHTML = html`<div class="boot"><span class="spin"></span></div>`[RAW];
         S.token = r.token;
         store(TOKEN_KEY, r.token);
         goal("login_ok", { via: "telegram" });
-        await loadMe();
+        try {
+          await loadMe();
+          if (signup) await applyQuiz();
+        } catch (e) {
+          if (e.code !== "auth") renderFatal(e.message);
+          return;
+        }
         connectWs();
         window.addEventListener("hashchange", route);
         route();
@@ -1220,7 +1327,8 @@ function onbState() {
   return onb;
 }
 function onbRecommended() {
-  const lvl = S.me.config.levels.find((l) => l.key === onb.level);
+  const lvl = (guestConfig || S.me.config).levels.find((l) => l.key === onb.level);
+  if (guestConfig && lvl?.complexity === "hard") return "medium_hard";
   return lvl?.complexity || "medium";
 }
 
@@ -1237,8 +1345,8 @@ function trialNotice(p) {
 
 function onboardingCard() {
   const o = onbState();
-  const cfg = S.me.config;
-  const back = o.step > 1 ? html`<button class="btn ghost" id="onb-back">${ic("back")}<span>Назад</span></button>` : html`<button class="btn ghost" id="onb-skip">Пропустить</button>`;
+  const cfg = guestConfig || S.me.config;
+  const back = o.step > 1 ? html`<button class="btn ghost" id="onb-back">${ic("back")}<span>Назад</span></button>` : html`<button class="btn ghost" id="onb-skip">${guestConfig ? "Назад" : "Пропустить"}</button>`;
   let body = "";
   let next = "";
   if (o.step === 1) {
@@ -1247,9 +1355,15 @@ function onboardingCard() {
   } else if (o.step === 2) {
     const custom = o.profession === "__custom";
     body = html`<h3>Какая специальность вам интересна?</h3><p class="small muted">Пациенты будут из этой области.</p>
-      <div class="field">${professionSelect("onb-prof", o.profession)}</div>
+      <div class="field">${professionSelect("onb-prof", o.profession, cfg)}</div>
       ${custom ? html`<input class="input" id="onb-custom" value="${o.custom}" placeholder="Например: эндокринолог" maxlength="40">` : ""}`;
     next = html`<button class="btn" id="onb-next" ${o.profession && (!custom || o.custom.length >= 3) ? "" : "disabled"}>${o.suggesting ? html`<span class="spin"></span>` : ""}<span>Далее</span></button>`;
+  } else if (o.step === 3 && guestConfig && o.profession === "__custom") {
+    body = html`<h3>Какие разделы интересны?</h3>
+      <label class="field">Перечислите через запятую
+        <input class="input" id="onb-sections" maxlength="300" value="${o.sections || ""}" placeholder="Можно оставить пустым"></label>
+      <p class="small muted">Без уточнений подберём случай по всей специальности.</p>`;
+    next = html`<button class="btn" id="onb-next">Далее</button>`;
   } else if (o.step === 3) {
     body = html`<h3>Какие разделы интересны?</h3><p class="small muted">${o.custom || o.profession}: отметьте один или несколько — пациенты будут из них. Без отметок — из всех.</p>
       <div class="row wrap" style="gap:6px">${o.options.map((x) => html`<button class="chip ${o.specs.has(x) ? "on" : ""}" data-onb-spec="${x}">${x}</button>`)}</div>`;
@@ -1258,11 +1372,11 @@ function onboardingCard() {
     const rec = onbRecommended();
     const cur = o.difficulty || rec;
     body = html`<h3>Какая сложность пациентов?</h3>
-      <div class="stack-sm">${cfg.difficulties.map((d) => html`<button class="onb-opt ${cur === d.key ? "on" : ""}" data-onb-diff="${d.key}">
+      <div class="stack-sm">${cfg.difficulties.filter(d => !guestConfig || d.key !== "hard").map((d) => html`<button class="onb-opt ${cur === d.key ? "on" : ""}" data-onb-diff="${d.key}">
         <b>${d.emoji} ${d.label}${d.key === rec ? html` <span class="badge accent">рекомендуем</span>` : ""}${d.key === "hard" && !S.me.profile.premium ? html` <span class="badge">${ic("gem")} премиум</span>` : ""}</b><span class="small muted">${d.hint}</span></button>`)}</div>
       <div class="field"><label>Пара слов о себе <span class="muted">— необязательно</span></label>
         <textarea id="onb-about" maxlength="600" placeholder="Где учитесь или работаете, что хотите прокачать">${o.about}</textarea></div>`;
-    next = html`<button class="btn" id="onb-finish">${ic("steth")}<span>Получить первого пациента</span></button>`;
+    next = html`<button class="btn" id="onb-finish">${ic("steth")}<span>${guestConfig ? "Продолжить" : "Получить первого пациента"}</span></button>`;
   }
   return html`<div class="card stack onb" id="onb">
     <div class="row between"><span class="tiny muted">НАСТРОЙКА ПОД ВАС · ${o.step}/${ONB_STEPS}</span></div>
@@ -1293,10 +1407,11 @@ async function onbSuggest() {
 function bindOnboarding() {
   if (!$("#onb") || !onb) return;
   const o = onb;
-  const cfg = S.me.config;
-  const redraw = () => { viewHome(); $("#onb")?.scrollIntoView({ block: "nearest" }); };
+  const cfg = guestConfig || S.me.config;
+  const redraw = () => { if (guestConfig) return drawQuiz(); viewHome(); $("#onb")?.scrollIntoView({ block: "nearest" }); };
   const skip = $("#onb-skip");
   if (skip) skip.onclick = async (e) => {
+    if (guestConfig) return welcome();
     btnBusy(e.currentTarget);
     try {
       const { profile } = await api("PATCH", "/profile", { onboarding_done: true, skipped: true });
@@ -1310,13 +1425,13 @@ function bindOnboarding() {
   root.querySelectorAll("[data-onb-level]").forEach((b) => (b.onclick = () => { o.level = b.dataset.onbLevel; o.difficulty = null; o.step = 2; haptic(); redraw(); }));
   const op = $("#onb-prof");
   if (op) op.onchange = () => {
-    o.profession = op.value;
-    if (o.profession !== "__custom") { o.custom = ""; o.options = [...cfg.specializations[o.profession]]; o.specs = new Set(); o.step = 3; }
+    o.profession = op.value; o.custom = ""; o.sections = ""; o.specs.clear(); o.options = [];
+    if (o.profession !== "__custom") { o.options = [...cfg.specializations[o.profession]]; o.step = 3; }
     redraw();
     if (o.profession === "__custom") $("#onb-custom")?.focus();
   };
   const ci = $("#onb-custom");
-  if (ci) ci.oninput = () => { o.custom = ci.value.trim(); const n = $("#onb-next"); if (n) n.disabled = o.custom.length < 3; };
+  if (ci) ci.oninput = () => { o.custom = ci.value.trim(); o.sections = ""; if (guestConfig) rememberQuiz(); const n = $("#onb-next"); if (n) n.disabled = o.custom.length < 3; };
   root.querySelectorAll("[data-onb-spec]").forEach((b) => (b.onclick = () => {
     const x = b.dataset.onbSpec;
     if (o.specs.has(x)) o.specs.delete(x); else o.specs.add(x);
@@ -1324,13 +1439,24 @@ function bindOnboarding() {
   }));
   root.querySelectorAll("[data-onb-diff]").forEach((b) => (b.onclick = () => { o.difficulty = b.dataset.onbDiff; o.about = $("#onb-about")?.value || o.about; redraw(); }));
   const about = $("#onb-about");
-  if (about) about.oninput = () => { o.about = about.value; };
+  if (about) about.oninput = () => { o.about = about.value; if (guestConfig) rememberQuiz(); };
+  const sections = $("#onb-sections");
+  if (sections) sections.oninput = () => {
+    o.sections = sections.value;
+    o.options = [...new Set(o.sections.split(",").map(x => x.trim()).filter(Boolean))].slice(0, 12);
+    if (!o.options.length) o.options = [o.custom];
+    rememberQuiz();
+  };
   const next = $("#onb-next");
   if (next) next.onclick = async () => {
     if (o.step === 2 && o.profession === "__custom") {
       if (o.custom.length < 3 || o.suggesting) return;
       o.specs = new Set();
-      if (!(await onbSuggest())) return redraw();
+      if (guestConfig) {
+        const known = Object.keys(cfg.specializations).find(k => k.toLowerCase() === o.custom.toLowerCase());
+        if (known) { o.profession = known; o.custom = ""; o.options = [...cfg.specializations[known]]; }
+        else if (!o.sections) o.options = [o.custom];
+      } else if (!(await onbSuggest())) return redraw();
     }
     o.step += 1;
     redraw();
@@ -1339,32 +1465,45 @@ function bindOnboarding() {
   if (fin) fin.onclick = async () => {
     btnBusy(fin);
     haptic("success");
-    const profession = o.profession === "__custom" ? o.custom[0].toUpperCase() + o.custom.slice(1) : o.profession;
-    const specs = o.specs.size ? o.options.filter((x) => o.specs.has(x)) : o.options;
+    if (guestConfig) {
+      o.difficulty ||= onbRecommended();
+      o.difficultyLabel = cfg.difficulties.find(d => d.key === o.difficulty).label.toLowerCase();
+      o.ready = true;
+      rememberQuiz();
+      goal("quiz_complete");
+      return renderLogin();
+    }
     try {
-      const { profile } = await api("PATCH", "/profile", {
-        level: o.level, profession, specializations: specs, difficulty: o.difficulty || onbRecommended(),
-        about: (o.about || "").trim(), onboarding_done: true,
-      });
+      const { profile } = await api("PATCH", "/profile", quizAnswers(o));
       S.me.profile = profile;
-      onb = null;
-      goal("onboarding_done", { level: o.level });
-      // Первый пациент — сразу, по только что выбранному профилю
-      try {
-        S.expectNewPatient = Date.now();
-        await api("POST", "/patients/new");
-        S.me.profile.generating_patient = true;
-      } catch (e) {
-        S.expectNewPatient = 0;
-        toast(e.message, "error");
-      }
-      toast("Профиль готов — подбираем первого пациента", "ok");
+      clearQuiz();
+      await firstPatient(o.level);
       viewHome(true);
     } catch (e) {
       toast(e.message, "error");
       btnBusy(fin, false);
     }
   };
+}
+
+function quizAnswers(o) {
+  const profession = o.profession === "__custom" ? o.custom[0].toUpperCase() + o.custom.slice(1) : o.profession;
+  return {
+    level: o.level, profession, specializations: o.specs.size ? o.options.filter(x => o.specs.has(x)) : o.options,
+    difficulty: o.difficulty || onbRecommended(), about: (o.about || "").trim(), onboarding_done: true,
+  };
+}
+async function firstPatient(level) {
+  goal("onboarding_done", { level });
+  try {
+    S.expectNewPatient = Date.now();
+    await api("POST", "/patients/new");
+    S.me.profile.generating_patient = true;
+    toast("Профиль готов — подбираем первого пациента", "ok");
+  } catch (e) {
+    S.expectNewPatient = 0;
+    toast(e.message, "error");
+  }
 }
 
 function newPatientBlock() {
@@ -2811,8 +2950,8 @@ function bindStepSlider(id, items, onPick) {
 }
 
 /** Специальность выпадающим списком: по алфавиту, «Другая…» — в конце */
-function professionSelect(id, value) {
-  const names = Object.keys(S.me.config.specializations).sort((a, b) => a.localeCompare(b, "ru"));
+function professionSelect(id, value, cfg = S.me.config) {
+  const names = Object.keys(cfg.specializations).sort((a, b) => a.localeCompare(b, "ru"));
   return html`<select id="${id}">${value ? "" : html`<option value="" selected disabled>Выберите специальность</option>`}${names.map((x) => html`<option value="${x}" ${value === x ? "selected" : ""}>${x}</option>`)}<option value="__custom" ${value === "__custom" ? "selected" : ""}>Другая…</option></select>`;
 }
 
