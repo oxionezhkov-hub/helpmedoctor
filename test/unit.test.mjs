@@ -893,3 +893,52 @@ test("способ входа и рекламное слово не подмен
   assert.ok(attributionLines(null, "vk_group", "bot").includes("Источник: ВКонтакте"));
   assert.ok(attributionLines(null, "site_b_ekg", "bot").includes("Статья: /blog/ekg/"));
 });
+
+test("Админка: каталог тестовых писем, только один адрес, без личных ссылок", async (t) => {
+  const { adminEmail, validRecipient } = await import("../src/lib/admin-email.js");
+  const env = { RESEND_API_KEY: "mock" };
+  const logs = [], calls = [];
+  const hub = { admin: async (...args) => logs.push(args) };
+  const call = (action, args, settings = env) => adminEmail(settings, hub, "42", action, args);
+  t.mock.method(globalThis, "fetch", async (url, options) => {
+    calls.push({ url, ...options, body: JSON.parse(options.body) });
+    return Response.json({ id: "mock-id" });
+  });
+  const { templates, from } = await (await call("options")).json();
+  assert.equal(from, "Help me, Doctor <noreply@helpmedoctor.ru>");
+  assert.equal(Object.keys(templates).length, 15);
+  for (const template of Object.keys(templates).filter(k => k !== "custom")) {
+    const data = await (await call("preview", { template, name: "PRIVATE", uid: "987654" })).json();
+    assert.ok(data.subject && data.html.includes("logo.png"), template);
+    assert.doesNotMatch(data.html, /email_ref|off\?t=|PRIVATE|987654|undefined/);
+  }
+  const body = { template: "s3", requestId: nodeCrypto.randomUUID(), to: "test-abc@srv1.mail-tester.com" };
+  for (const to of ["", ["a@b.ru"], "a@example.com,b@test.com", "a@b.ru\r\nBcc: b@b.ru", "a@b..ru", "a..b@c.ru", "a@@b.ru"]) {
+    assert.equal(validRecipient(to), false);
+    assert.equal((await call("send", { ...body, to })).status, 400);
+  }
+  for (const patch of [{ template: { toString: null } }, { template: "__proto__" }, { template: "s4" }, { requestId: "" }, { template: "custom", subject: "a\nb", text: "c" }]) {
+    assert.equal((await call("send", { ...body, ...patch })).status, 400);
+  }
+  assert.equal((await call("send", body, {})).status, 503);
+  assert.equal(calls.length, 0);
+  assert.equal((await (await call("send", { ...body, from: "x", html: "<script>", bcc: ["x"] })).json()).id, "mock-id");
+  const mail = calls[0].body;
+  assert.deepEqual(mail.to, [body.to]);
+  assert.equal(mail.from, from);
+  assert.ok(!mail.bcc && !mail.html.includes("<script>"));
+  assert.match(mail.text, /Три дня без приёма/);
+  assert.match(mail.html, /email\/s3.png/);
+  assert.equal(mail.headers["List-Unsubscribe"], "<https://helpmedoctor.ru/api/email/off?test=1&one=1>");
+  assert.equal(mail.headers["List-Unsubscribe-Post"], "List-Unsubscribe=One-Click");
+  assert.equal(calls[0].headers["Idempotency-Key"], "admin-mail/42/" + body.requestId);
+  const custom = { ...body, template: "custom", subject: "Вопрос", text: "<b>Привет</b>\nВторая строка", requestId: nodeCrypto.randomUUID() };
+  await call("send", custom);
+  assert.match(calls[1].body.html, /&lt;b&gt;Привет&lt;\/b&gt;<br>Вторая строка/);
+  assert.doesNotMatch(calls[1].body.html, /вошли в тренажёр/);
+  assert.equal(calls[1].body.text, custom.text);
+  assert.equal(logs.length, 2);
+  assert.doesNotMatch(JSON.stringify(logs), /mail-tester|Вопрос|Привет/);
+  globalThis.fetch.mock.mockImplementation(async () => new Response("", { status: 429 }));
+  assert.equal((await call("send", body)).status, 502);
+});

@@ -11,6 +11,7 @@ import { attributionLines } from "../lib/attribution.js";
 import { mskDate, mskParts, utcDate } from "../lib/util.js";
 import { FOUNDER_EVENT_ID, FOUNDER_INBOX, FOUNDER_OUTBOX, founderOwner } from "../lib/founder.js";
 import { tg, btn } from "../lib/telegram.js";
+import { subscriptionMail } from "../lib/email-templates.js";
 import { emailHtml, sendEmail } from "../lib/email.js";
 import { emailFunnel, emailProviderColumn } from "../lib/email-funnel.js";
 import * as A from "../lib/analytics.js";
@@ -662,11 +663,9 @@ export class HubDO extends DurableObject {
       const when = new Date(r.next_at).toLocaleDateString("ru", { day: "numeric", month: "long", timeZone: "Europe/Moscow" });
       await bot.send(r.uid, `⏳ <b>Пробный премиум заканчивается ${when}</b>\n\nДальше подписка продлится автоматически: <b>${fmtRub(renewPrice(r.plan, r.price))} ₽ в месяц</b>. Отключить автопродление можно в любой момент в профиле → «Подписка».`,
         [[{ text: "💎 Управлять подпиской", web_app: { url: this.appUrl("/plans") } }]]).catch(() => {});
-      await sendEmail(this.env, { to: this.userEmails(r.uid), subject: `Пробный премиум заканчивается ${when}`, html: emailHtml({
-        title: `Пробный премиум заканчивается ${when}`,
-        paragraphs: [`Дальше подписка продлится автоматически: ${fmtRub(renewPrice(r.plan, r.price))} ₽ в месяц.`, "Отключить автопродление можно в любой момент в профиле → «Подписка»."],
-        button: { text: "Управлять подпиской", url: `${(this.env.PUBLIC_URL || "https://helpmedoctor.ru").replace(/\/$/, "")}/app?go=${encodeURIComponent("/plans")}` },
-      }) });
+      const url = `${(this.env.PUBLIC_URL || "https://helpmedoctor.ru").replace(/\/$/, "")}/app?go=${encodeURIComponent("/plans")}`;
+      const mail = subscriptionMail("trialEnd", url, when, fmtRub(renewPrice(r.plan, r.price)));
+      await sendEmail(this.env, { to: this.userEmails(r.uid), subject: mail.subject, html: emailHtml(mail) });
     }
     let charged = 0;
     for (const r0 of this.all("SELECT * FROM autopay WHERE status = 'active' AND next_at <= ? LIMIT 200", now)) {

@@ -249,6 +249,7 @@ async function api(request, env, url) {
     const page = (t) => new Response(`<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Help me, Doctor</title></head><body style="font-family:system-ui;background:#f4f3ee;margin:0;padding:40px 16px"><main style="max-width:460px;margin:auto;background:#fff;border-radius:16px;padding:28px"><p>${t}</p><a href="/app">Открыть тренажёр</a></main></body></html>`, {
       headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" },
     });
+    if (!token && url.searchParams.get("test") === "1") return page("Это тестовое письмо. Подписки не изменены.");
     if (d?.k !== "unsub" || !/^w?\d+$/.test(d.uid || "")) return page("Ссылка недействительна.");
     const oneClick = url.searchParams.get("one") === "1";
     if (method === "GET") {

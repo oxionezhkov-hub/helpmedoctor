@@ -508,3 +508,12 @@ table.t { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 
   .docs.has-doc .docs-back { display: inline-flex; align-items: center; gap: 4px; }
   .doc-title { font-size: 25px; }
 }
+
+/* Сообщения → Письмо */
+.mail-layout { display: grid; grid-template-columns: minmax(320px, 2fr) minmax(0, 3fr); gap: 16px; align-items: start; overflow-wrap: anywhere; }
+.mail-layout [hidden] { display: none; }
+.mail-layout iframe { width: 100%; height: 680px; border: 0; border-radius: 10px; }
+.mail-layout .card-head { margin: 0; }
+.mail-layout #mail-subject { font-weight: 600; }
+.mail-layout #mail-status:empty { display: none; }
+@media (max-width: 900px) { .mail-layout { grid-template-columns: minmax(0, 1fr); } }

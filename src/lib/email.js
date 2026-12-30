@@ -2,15 +2,15 @@
 // (домен должен быть подтверждён в Resend). Без ключа письма просто не отправляются — остальные каналы работают как раньше.
 import { esc } from "./util.js";
 
-const DEFAULT_FROM = "Help me, Doctor <noreply@helpmedoctor.ru>";
+export const DEFAULT_FROM = "Help me, Doctor <noreply@helpmedoctor.ru>";
 
 /**
  * Письмо в фирменной обёртке: логотип, картинка-сцена с персонажами, цифры (стрик, уровень, очередь), заголовок, текст, кнопка.
  * hero — имя картинки из public/email/ (s1, s3, s7, s14, s30, ok); stats — [[эмодзи, подпись], …]
  */
-export function emailHtml({ title, paragraphs = [], button = null, site = "https://helpmedoctor.ru", unsub = "", hero = "", stats = [] }) {
+export function emailHtml({ title, paragraphs = [], button = null, site = "https://helpmedoctor.ru", unsub = "", hero = "", stats = [], standalone = false }) {
   const img = (n) => `${site.replace(/\/$/, "")}/email/${n}.png`;
-  const p = paragraphs.map((t) => `<p style="margin:0 0 14px;font-size:16px;line-height:1.55;color:#191c1b">${esc(t)}</p>`).join("");
+  const p = paragraphs.map((t) => `<p style="margin:0 0 14px;font-size:16px;line-height:1.55;color:#191c1b">${standalone ? esc(t).replace(/\r?\n/g, "<br>") : esc(t)}</p>`).join("");
   const b = button ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:22px 0 4px"><tr><td style="border-radius:14px;background:#0d5c55"><a href="${esc(button.url)}" style="display:inline-block;padding:14px 26px;color:#fbfaf6;text-decoration:none;font-weight:700;font-size:16px;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif">${esc(button.text)}</a></td></tr></table>` : "";
   const st = stats.length ? `<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="margin:0 0 18px"><tr>${stats.map(([e, t]) => `<td align="center" style="padding:10px 4px;background:#f6f4ee;border-radius:12px;font-size:14px;color:#191c1b;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif"><div style="font-size:22px;line-height:1.2">${esc(e)}</div>${esc(t)}</td>`).join('<td width="8"></td>')}</tr></table>` : "";
   return `<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"></head>
@@ -22,7 +22,7 @@ ${hero ? `<img src="${img(hero)}" width="560" alt="" style="display:block;width:
 <div style="padding:26px 26px 22px">
 ${title ? `<h1 style="margin:0 0 16px;font:700 24px/1.25 Georgia,'Times New Roman',serif;color:#191c1b">${esc(title)}</h1>` : ""}${st}${p}${b}
 </div></div>
-<p style="margin:16px 4px 0;font-size:12px;line-height:1.5;color:#8a908c;text-align:center">Вы получили письмо, потому что вошли в тренажёр <a href="${esc(site)}" style="color:#8a908c">helpmedoctor.ru</a> через этот адрес.${unsub ? ` <a href="${esc(unsub)}" style="color:#8a908c">Не присылать напоминания</a>` : ""}</p>
+<p style="margin:16px 4px 0;font-size:12px;line-height:1.5;color:#8a908c;text-align:center">${standalone ? "Команда Help me, Doctor · " : "Вы получили письмо, потому что вошли в тренажёр "}<a href="${esc(site)}" style="color:#8a908c">helpmedoctor.ru</a>${standalone ? "" : " через этот адрес."}${unsub ? ` <a href="${esc(unsub)}" style="color:#8a908c">Не присылать напоминания</a>` : ""}</p>
 </div></body></html>`;
 }
 
